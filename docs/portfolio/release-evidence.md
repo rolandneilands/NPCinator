@@ -96,8 +96,15 @@ not recorded in the run log.
 
 ### Repository handover scope
 
-The planned GitHub fork changes repository administration.
-The public site remains at `npcinator.com`, and both contributors
-retain write access. Verify that access on the fork before making
-it the active repository. Preserve the existing copyright,
-licence notices and attribution.
+The [NPCinator fork](https://github.com/rolandneilands/NPCinator)
+is the active development repository. Both contributors have
+write access. [npcinator.com](https://npcinator.com/) serves
+production builds from the fork's `main` branch.
+
+The [original repository](https://github.com/Wraith908/personal-website)
+holds the shared portfolio reference. The
+[portfolio demo](https://npcinator-v1.netlify.app/) serves version
+`0.2.0` from revision
+[`9d5bfa5`](https://github.com/Wraith908/personal-website/commit/9d5bfa5053b7658ab112db7c862249e00edefdc6).
+
+Preserve the existing copyright, licence notices and attribution.
