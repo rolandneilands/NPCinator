@@ -100,3 +100,62 @@ describe('Owned-sourcebook filtering', () => {
         expect(characterClass).toEqual({ ...legacyCard, charClass: characterClass.charClass });
     });
 });
+
+describe('Challenge sourcebooks', () => {
+    it('requires the right source for named mechanics and leaves story hooks eligible', () => {
+        const free = rulesOptions(['srd']).challenges;
+        const full = rulesOptions(null).challenges;
+        const grung = full.filter(entry => entry.text.includes('Grung poison'));
+
+        expect(grung).toHaveLength(6);
+        expect(rulesOptions(['vgm']).challenges).toEqual(expect.arrayContaining(grung));
+        expect(free.some(entry => entry.text.includes('Grung poison'))).toBe(false);
+        expect(free.map(entry => entry.text)).toEqual(
+            expect.arrayContaining([
+                'are a recently escaped Grung slave',
+                'are infected with Cackle Fever',
+                'are cursed by Demon Armor',
+                'have been poisoned with Midnight Tears'
+            ])
+        );
+        expect(
+            free.every(
+                entry =>
+                    !entry.requiresSourcebook ||
+                    entry.references?.some(reference => reference.text?.includes('SRD p.'))
+            )
+        ).toBe(true);
+        expect(rulesOptions(['dmg']).challenges.map(entry => entry.text)).toContain(
+            'have been poisoned with Midnight Tears'
+        );
+        expect(rulesOptions(['mm']).challenges.map(entry => entry.text)).toContain(
+            'are infected with Blue Slaad chaos phage'
+        );
+        expect(rulesOptions(['mtf']).challenges.map(entry => entry.text)).toContain(
+            'are a simulacrum extruded by a nearby elder oblex'
+        );
+    });
+
+    it('uses the selected challenge pool on Scry and when re-rolling a previously saved card', () => {
+        const free = rulesOptions(['srd']);
+        const challenge = free.challenges.find(
+            entry => entry.text === 'are infected with Cackle Fever'
+        )!;
+        const full = rulesOptions(null);
+        const grung = full.challenges.find(entry => entry.text.includes('blue Grung poison'))!;
+
+        const card = generateCharacter(1, 'Character', () => 0.5, {
+            ...free,
+            challenges: [challenge]
+        });
+        expect(card.challenge).toEqual(challenge);
+
+        const existing = { ...card, challenge: grung };
+        const rerolled = rerollCharacter(existing, 'challenge', () => 0.5, free);
+
+        expect(free.challenges).toContain(rerolled.challenge);
+        expect(rerolled.challenge).not.toEqual(grung);
+        expect(existing.challenge).toEqual(grung);
+        expect(rerolled).toEqual({ ...existing, challenge: rerolled.challenge });
+    });
+});

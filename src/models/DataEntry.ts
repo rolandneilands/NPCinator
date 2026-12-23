@@ -18,6 +18,7 @@ export interface DataEntry {
     text: string;
     tags?: string[];
     references?: SourceReference[];
+    requiresSourcebook?: boolean;
     relationship?: Relationship;
 }
 
