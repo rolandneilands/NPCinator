@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { cardToText } from './Card';
+import { cardFootnotes, cardReferences, cardToText } from './Card';
 
 import type { Card } from './Card';
 
@@ -36,12 +36,12 @@ describe('NPC clipboard formatting', () => {
     it('formats the complete NPC as plain text', () => {
         expect(cardToText(character)).toBe(
             'Aumorf Pascal — Villain\n\n' +
-                'A masculine Gold Dragonborn and Druid.\n\n' +
+                'A masculine Gold Dragonborn [1] and Druid. [2]\n\n' +
                 'They were a ringleader. ' +
                 'They are seeking immortality. ' +
                 'They fear the number 8. ' +
                 'They follow Charmalaine.\n\n' +
-                'References: PHB p.32 PHB p.65'
+                'References: [1] PHB p.32, [2] PHB p.65'
         );
     });
 
@@ -85,5 +85,35 @@ describe('NPC clipboard formatting', () => {
         expect(output).not.toContain('↻');
         expect(output).not.toContain('Copy NPC');
         expect(output).not.toContain('Delete NPC');
+    });
+});
+
+describe('NPC footnotes', () => {
+    it('shares citation numbers, adds missing commas and preserves alternatives and ranges', () => {
+        const card = {
+            ...character,
+            race: {
+                ...character.race,
+                references: [
+                    { text: ' PHB p.32 FTD p.11 or SRD p.5-6 ' },
+                    { book: 'MM', pages: 'p.22' }
+                ]
+            },
+            background: {
+                ...character.background,
+                references: [{ text: 'MM p.22' }, { text: 'PHB p.42,-44' }]
+            },
+            goal: { ...character.goal, references: [{ text: ' ' }] }
+        };
+
+        expect(cardFootnotes(card)).toEqual({
+            references: ['PHB p.32, FTD p.11 or SRD p.5-6', 'MM p.22', 'PHB p.65', 'PHB p.42-44'],
+            numbersByField: { race: [1, 2], charClass: [3], background: [2, 4] }
+        });
+        expect(cardReferences(card)).toBe(
+            'PHB p.32, FTD p.11 or SRD p.5-6, MM p.22, PHB p.65, PHB p.42-44'
+        );
+        expect(cardToText(card)).toContain('They were a ringleader. [2, 4]');
+        expect(cardToText(card)).toContain('They are seeking immortality. They');
     });
 });
