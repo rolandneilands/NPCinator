@@ -24,6 +24,13 @@ test('the free rules preset saves and provides SRD lookups for both character fi
     const card = page.locator('.card').first();
     const references = card.getByRole('link', { name: /^SRD p\./ });
     await expect(card.locator('.cardIdentity sup')).toHaveText(['1', '2']);
+    const markerSize = await card
+        .locator('.cardIdentity sup')
+        .first()
+        .evaluate(marker => {
+            return getComputedStyle(marker).fontSize;
+        });
+    await expect(card.locator('.cardReferences sup').first()).toHaveCSS('font-size', markerSize);
     await expect(card.locator('.cardReferences')).toContainText(/1 .*SRD p\.\d+(?:-\d+)?, 2 /);
 
     await expect(references.first()).toHaveAttribute('href', /SRD_CC_v5\.1\.pdf#page=\d+$/);

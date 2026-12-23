@@ -138,7 +138,8 @@
 
 .card .reference-marker {
     font-family: var(--font-interface);
-    font-size: 0.7em;
+    /* 70% of the 1.125rem card text, including in the smaller references footer. */
+    font-size: 0.7875rem;
     font-style: normal;
     font-weight: 600;
     line-height: 0;
