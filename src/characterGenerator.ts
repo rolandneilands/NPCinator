@@ -4,7 +4,6 @@ import type { DataEntry, PatronEntry } from './models/DataEntry';
 
 import dataSurname from './data/surnames.json';
 import dataBackground from './data/background.json';
-import dataChallenge from './data/challenge.json';
 import dataGoal from './data/goal.json';
 import dataSyllables from './data/syllables.json';
 import dataPatron from './data/patron.json';
@@ -35,7 +34,6 @@ const surnames = dataSurname['Surnames'];
 
 const allRules = rulesOptions(null);
 const backgrounds = dataBackground['Background'] as DataEntry[];
-const challenges = dataChallenge['Challenge'] as DataEntry[];
 const goals = dataGoal['Goal'] as DataEntry[];
 const patrons = dataPatron['Patron'] as PatronEntry[];
 
@@ -158,7 +156,7 @@ export function generateCharacter(
         race: randomEntry(rules.races, random),
         charClass,
         background: weightedPick(backgrounds, charType, random),
-        challenge: weightedPick(challenges, charType, random),
+        challenge: weightedPick(rules.challenges, charType, random),
         goal: weightedPick(goals, charType, random),
         patron: pickPatron(patrons, charType, charClass.text, undefined, random)
     };
@@ -220,7 +218,12 @@ export function rerollCharacter(
         case 'challenge':
             return {
                 ...card,
-                challenge: differentWeightedEntry(challenges, card.challenge, card.charType, random)
+                challenge: differentWeightedEntry(
+                    rules.challenges,
+                    card.challenge,
+                    card.charType,
+                    random
+                )
             };
 
         case 'patron':

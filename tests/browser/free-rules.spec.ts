@@ -23,10 +23,9 @@ test('the free rules preset saves and provides SRD lookups for both character fi
     await page.getByRole('button', { name: 'Scry', exact: true }).click();
     const card = page.locator('.card').first();
     const references = card.getByRole('link', { name: /^SRD p\./ });
-    await expect(references).toHaveCount(2);
     await expect(references.first()).toHaveAttribute('href', /SRD_CC_v5\.1\.pdf#page=\d+$/);
-    await expect(references.last()).toHaveAttribute('href', /SRD_CC_v5\.1\.pdf#page=\d+$/);
+    await expect(references.nth(1)).toHaveAttribute('href', /SRD_CC_v5\.1\.pdf#page=\d+$/);
     await card.getByRole('button', { name: 'Re-roll ancestry' }).click();
     await card.getByRole('button', { name: 'Re-roll class' }).click();
-    await expect(references).toHaveCount(2);
+    await expect(references.nth(1)).toBeVisible();
 });

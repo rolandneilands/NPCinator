@@ -160,7 +160,7 @@
         {"text":"looting an ancient crypt","tags":["danger","exploration","wealth"]},
         {"text":"planning to sneak into a dragon's hoard","tags":["danger","exploration","wealth"]},
         {"text":"staking a giant's hoard","tags":["danger","exploration","wealth"]},
-        {"text":"reconnoitering a beholder's hoard","tags":["danger","exploration","wealth"]},
+        {"text":"reconnoitering a beholder's hoard","tags":["danger","exploration","wealth"],"references":[{"text":"MM p.28"}]},
         {"text":"preparing for travel through the planes","tags":["arcane","exploration","supernatural"]},
         {"text":"preparing for travel across the land","tags":["exploration","wilderness"]},
         {"text":"preparing for travel over the sea","tags":["exploration"]},
@@ -173,7 +173,7 @@
         {"text":"burning a banner","tags":["political"]},
         {"text":"raising a horde of undead","tags":["arcane","corruption","cruel","power","supernatural"]},
         {"text":"biting themselves a pack of were-creatures","tags":["arcane","corruption","cruel","power","supernatural"]},
-        {"text":"sucking up a new flock of vampires","tags":["arcane","corruption","cruel","power","supernatural"]},
+        {"text":"sucking up a new flock of vampires","tags":["arcane","corruption","cruel","power","supernatural"],"references":[{"text":"MM p.297 or SRD p.352"}]},
         {"text":"making a speech to a crowd","tags":["leadership","political"]},
         {"text":"practising a speech","tags":["political"]},
         {"text":"engaged in insurrection","tags":["leadership","political"]},
@@ -352,7 +352,7 @@
         {"text":"negotiating a shipbuilding contract","tags":["artisan","commercial"]},
         {"text":"negotiating a warship building contract","tags":["artisan","commercial","military"]},
         {"text":"negotiating a large trade contract","tags":["commercial"]},
-        {"text":"sending an invisible stalker to kill a rival","tags":["arcane","criminal","cruel","danger","deceptive","revenge","supernatural"]},
+        {"text":"sending an invisible stalker to kill a rival","tags":["arcane","criminal","cruel","danger","deceptive","revenge","supernatural"],"references":[{"text":"MM p.192 or SRD p.323"}]},
         {"text":"able to grant wishes in exchange for freedom from enslavement in a magic lamp","tags":["arcane","freedom","hardship","oppression","supernatural"]},
         {"text":"seeking to clear their name against treasonous fabrications","relationship":{"connector":"made by","targets":["villain","npc"],"originalTargets":"villain, NPC"},"tags":["freedom","hardship","oppression","outcast","political","redemption"]}
     ]

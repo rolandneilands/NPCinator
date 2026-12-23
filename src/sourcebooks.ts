@@ -1,5 +1,6 @@
 import races from './data/race.json';
 import classes from './data/class.json';
+import challenges from './data/challenge.json';
 import type { DataEntry, SourceReference } from './models/DataEntry';
 
 export const srdUrl = 'https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf';
@@ -21,7 +22,11 @@ export type SourcebookId = (typeof sourcebooks)[number]['id'];
 export type SourcebookSelection = SourcebookId[] | null;
 
 const storageKey = 'npcinator.sourcebooks';
-const allRules = { races: races.Race as DataEntry[], classes: classes.Class as DataEntry[] };
+const allRules = {
+    races: races.Race as DataEntry[],
+    classes: classes.Class as DataEntry[],
+    challenges: challenges.Challenge as DataEntry[]
+};
 export type RulesOptions = typeof allRules;
 
 function matchesReference(reference: SourceReference, books: ReadonlySet<string>): boolean {
@@ -45,7 +50,8 @@ export function rulesOptions(selected: SourcebookSelection): RulesOptions {
 
     return {
         races: allRules.races.filter(matches),
-        classes: allRules.classes.filter(matches)
+        classes: allRules.classes.filter(matches),
+        challenges: allRules.challenges.filter(entry => !entry.requiresSourcebook || matches(entry))
     };
 }
 
