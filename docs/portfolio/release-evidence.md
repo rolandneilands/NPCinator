@@ -1,6 +1,30 @@
 # NPCinator shared-release evidence
 
-## Candidate verification
+## Fork release baseline — 23 December 2026
+
+- Application version: `0.2.0`
+- Source revision: [`820f80b` on the fork](https://github.com/rolandneilands/NPCinator/commit/820f80b5f2ea60b6aba7479ad19aa227f63df1de)
+- Production: verified that [npcinator.com](https://npcinator.com/) served the `820f80b` build on 23 December 2026.
+- Scope: the refreshed mask and responsive header, owned-sourcebook filtering for ancestry, class, and rules-dependent challenges, the free 2014 SRD preset, and numbered card references.
+- [Footnotes PR verification](https://github.com/rolandneilands/NPCinator/actions/runs/51291650230) passed with 322 unit and 48 Chromium tests. A local run of `npm run test:pwa:build` using the same application source passed all 20 PWA lifecycle tests in Chromium 158.
+- The build still reports Vite's `inlineDynamicImports` deprecation warning.
+
+### Fork visual captures
+
+These seeded Chromium captures use the production build from the fork baseline.
+No horizontal overflow was measured in the three viewports. The capture metadata
+records the browser, viewport sizes, seed, and displayed build identifier.
+
+- [Mobile portrait, 390 × 844](screenshots/fork-820f80b/mobile-portrait-cards.webp)
+- [Tablet landscape, 1366 × 1024](screenshots/fork-820f80b/tablet-landscape-cards.webp)
+- [Desktop, 1440 × 900](screenshots/fork-820f80b/desktop-cards.webp)
+- [Capture metadata](screenshots/fork-820f80b/metrics.json)
+
+The current baseline still needs a physical iPad Safari and VoiceOver pass for
+the sourcebook picker, superscripts, and clipboard flow, alongside a fresh
+performance measurement and the final shared-release tag.
+
+## Historical portfolio candidate verification
 
 - Application version: `0.2.0`
 - Candidate revision: [`fa64a3c7137ee8b6613bfa11004df8cb8a8ccce5`](https://github.com/Wraith908/personal-website/commit/fa64a3c7137ee8b6613bfa11004df8cb8a8ccce5)

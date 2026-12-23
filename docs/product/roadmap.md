@@ -110,7 +110,9 @@ a corresponding benefit.
 - Weighted character archetypes.
 - Narrative character profiles.
 - Independent attribute regeneration.
-- Sourcebook references.
+- Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
+- Free rules only preset with page links to the 2014 SRD 5.1.
+- Numbered card references and matching markers in clipboard output.
 - Exact dataset duplicate checking.
 
 ### Application modernisation
@@ -257,7 +259,7 @@ release.
 
 ### B5 — Development tooling efficiency
 
-Status: Planned.
+Status: In progress.
 Commitment: Required.
 Historical story: 6.4e.3c.3a.2.
 
@@ -270,6 +272,11 @@ the accessibility of verification results.
 Preserve effective deployment quality gates
 and avoid replacing working tools without
 demonstrated benefit.
+
+The [fork workflow](../../AGENTS.md) uses draft PRs, required GitHub verification,
+and Netlify previews for iPad review. The PR check provides a concise
+job summary and a downloadable failure report when available.
+Measure overlap between GitHub and Netlify before changing deployment gates.
 
 ### B6 — Reusable generation engine
 
@@ -341,7 +348,7 @@ transfer between browsers or devices is required.
 
 ### B10 — Portfolio evidence and release acceptance
 
-Status: Planned.
+Status: In progress.
 Commitment: Required.
 
 Consolidate evidence of product design,
@@ -360,9 +367,14 @@ attribution and distribution permissions.
 
 ### B11 — Shared release and repository transition
 
-Status: Planned.
+Status: In progress.
 Commitment: Required.
 Historical story: 14.
+
+The [repository handover](../portfolio/release-evidence.md#repository-handover-scope)
+is recorded. The fork serves production and the original project
+preserves the shared portfolio reference. The final shared-release
+tag remains part of release acceptance.
 
 Preserve a stable, independently accessible
 reference release for both contributors.
@@ -400,14 +412,13 @@ are not required for the shared release.
 | 7                | Multiple named collections                     |
 | 8b–8c            | Further naming diversity and cultural profiles |
 | 9                | Nicknames, titles and aliases                  |
-| 10               | Owned-sourcebook filtering                     |
 | 12               | NPC relationship generation                    |
 | 13               | Interconnected group generation                |
 | 15               | Public generation API                          |
 | 16               | External application integration               |
 | 17               | Attribute locking                              |
 
-Story 6.4f.1: the mask refresh is published. Responsive mask and illuminated-initial alignment is in review; broader portrait-mobile wordmark refinement remains deferred.
+Story 6.4f.1: the mask refresh is published. Responsive mask and illuminated-initial alignment is complete. Broader portrait-mobile wordmark refinement remains deferred.
 
 Additional ruleset support, advanced character
 editing, comprehensive stat blocks and other
