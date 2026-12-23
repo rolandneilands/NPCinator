@@ -173,3 +173,40 @@ measurements rather than field Core Web Vitals.
 - Offline acceptance completed on iPad and iPhone.
 
 PWA development is accepted for closure.
+
+## Fork baseline at 77c7a1a
+
+Measured on 23 December 2026 from the verified source tree at
+[`77c7a1a`](https://github.com/rolandneilands/NPCinator/commit/77c7a1afa589a15d3e7ff5d9635d75eacf00fb87).
+The production JavaScript bundle at npcinator.com also reported build `77c7a1a`.
+
+The existing performance harness ran against a local production build in
+Chromium 158.0.8127.0 and Node 24.24.0 on Linux x64. It used seed 604,
+five samples, a 1440 × 900 viewport, reduced motion, and blocked service
+workers. The archive runner supplied the verified revision to the harness.
+[Raw measurements and environment](performance/fork-77c7a1a.json)
+
+| Metric                                  |     Result |
+| --------------------------------------- | ---------: |
+| Production assets, raw                  | 696.68 KiB |
+| Production assets, gzip estimate        | 420.40 KiB |
+| Production assets, Brotli estimate      | 404.27 KiB |
+| Cold-load resource transfer             |  295,258 B |
+| Cold-load First Contentful Paint median |      96 ms |
+| Cold-load First Contentful Paint range  |  76–160 ms |
+| Slowest Scry sample                     |    34.1 ms |
+| Slowest re-roll sample                  |    32.5 ms |
+
+| NPCs | Median Scry | Median re-roll | DOM elements | JS heap sample |
+| ---: | ----------: | -------------: | -----------: | -------------: |
+|    1 |     31.7 ms |        32.0 ms |          160 |       3.48 MiB |
+|   10 |     31.9 ms |        32.0 ms |          699 |       4.85 MiB |
+|   50 |     32.2 ms |        30.8 ms |        3,121 |      18.13 MiB |
+|  100 |     32.0 ms |        28.2 ms |        6,142 |      32.72 MiB |
+
+All measured interactions stayed below the 100 ms investigation threshold.
+Compared with the 8 December candidate figures, the raw production asset set
+grew by 48.34 KiB and the local cold-load transfer by 17,659 bytes.
+The historical browser and runner differ, so treat the timing and heap figures
+as a new comparison baseline. These measurements do not establish iPad
+performance, field Core Web Vitals, or retained memory.

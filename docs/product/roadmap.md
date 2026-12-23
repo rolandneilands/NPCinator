@@ -243,6 +243,8 @@ remain outside the current release scope.
 Status: Planned.
 Commitment: Limited scope.
 
+Further outreach is on hold while awaiting feedback from the initial round.
+
 Review opportunities to reconnect with
 existing audiences and obtain practical
 Dungeon Master feedback.
