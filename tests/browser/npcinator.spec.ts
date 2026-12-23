@@ -88,6 +88,7 @@ test('existing cards remain unchanged', async ({ page }) => {
 const viewports = [
     { name: 'Narrow mobile', width: 320, height: 568 },
     { name: 'Mobile', width: 390, height: 844 },
+    { name: 'Side-by-side breakpoint', width: 601, height: 900 },
     { name: 'Mobile landscape', width: 844, height: 390 },
     { name: 'Tablet portrait', width: 1024, height: 1366 },
     { name: 'Tablet landscape', width: 1366, height: 1024 },
@@ -104,6 +105,73 @@ for (const viewport of viewports) {
 
         await page.goto('/');
         await page.evaluate(() => document.fonts.ready);
+
+        await expect(page.locator('.brand-initials-ready')).toBeVisible();
+
+        if (viewport.width > 600) {
+            const plaque = page.locator('.brand-plaque');
+            const screenshot = await plaque.screenshot({ scale: 'css' });
+            const alignment = await plaque.evaluate(async (element, data) => {
+                const bounds = element.getBoundingClientRect();
+                const image = new Image();
+                image.src = 'data:image/png;base64,' + data;
+                await image.decode();
+
+                const canvas = document.createElement('canvas');
+                canvas.width = image.width;
+                canvas.height = image.height;
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('Canvas unavailable');
+                context.drawImage(image, 0, 0);
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                const background = (Math.floor(canvas.height / 2) * canvas.width + 10) * 4;
+
+                function inkBounds(selector: string) {
+                    const target = element.querySelector(selector);
+                    if (!target) throw new Error('Brand element missing');
+                    const rect = target.getBoundingClientRect();
+                    const left = Math.max(8, Math.ceil(rect.left - bounds.left));
+                    const right = Math.min(canvas.width - 8, Math.floor(rect.right - bounds.left));
+                    let top = canvas.height;
+                    let bottom = 0;
+
+                    for (let y = 8; y < canvas.height - 8; y++) {
+                        let ink = 0;
+                        for (let x = left; x < right; x++) {
+                            const index = (y * canvas.width + x) * 4;
+                            const difference =
+                                Math.abs(pixels[index] - pixels[background]) +
+                                Math.abs(pixels[index + 1] - pixels[background + 1]) +
+                                Math.abs(pixels[index + 2] - pixels[background + 2]);
+                            if (difference > 35) ink++;
+                        }
+                        if (ink > 1) {
+                            top = Math.min(top, y);
+                            bottom = Math.max(bottom, y);
+                        }
+                    }
+
+                    return { top, bottom };
+                }
+
+                return {
+                    mask: inkBounds('.brand-logo'),
+                    initials: inkBounds('.brand-initials')
+                };
+            }, screenshot.toString('base64'));
+
+            const { mask, initials } = alignment;
+            expect(mask.bottom).toBeGreaterThan(mask.top);
+            expect(initials.bottom).toBeGreaterThan(initials.top);
+            const tolerance = Math.max(3, (initials.bottom - initials.top) * 0.04);
+            expect(Math.abs(mask.top - initials.top), 'Visual top edges').toBeLessThanOrEqual(
+                tolerance
+            );
+            expect(
+                Math.abs(mask.bottom - initials.bottom),
+                'Visual bottom edges'
+            ).toBeLessThanOrEqual(tolerance);
+        }
 
         const plaqueOverflow = await page.locator('.brand-plaque').evaluate(plaque => {
             const bounds = plaque.getBoundingClientRect();

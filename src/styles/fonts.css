@@ -6,6 +6,10 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
+    /* Centre the actual illuminated artwork within its line box. */
+    ascent-override: 82.5%;
+    descent-override: 0%;
+    line-gap-override: 0%;
     unicode-range: U+0043, U+004E, U+0050, U+0063, U+006E, U+0070;
 }
 

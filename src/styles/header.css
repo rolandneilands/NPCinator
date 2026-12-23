@@ -1,9 +1,9 @@
 /* NPCinator brand and encounter controls */
 
 .encounter-header {
-    --brand-initial-size: clamp(1.5rem, 7vw, 8rem);
+    --brand-initial-size: clamp(1.5rem, 7.5vw, 8.5rem);
     --brand-suffix-size: 0.42em;
-    --brand-logo-scale: 1.6;
+    --brand-logo-scale: 1.825;
     --brand-initial-color: var(--color-copper-burnished);
     --brand-ornament-color: var(--color-copper-blue-dark);
     box-sizing: border-box;
@@ -75,9 +75,10 @@
 .brand-logo {
     display: block;
     height: calc(1em * var(--brand-logo-scale));
-    width: auto;
+    /* Crop the PNG's transparent side padding, not the mask artwork. */
+    width: 1.25em;
     max-width: 100%;
-    object-fit: contain;
+    object-fit: cover;
     flex-shrink: 0;
 }
 .brand-wordmark {
@@ -99,7 +100,7 @@
     }
 
     .brand-identity {
-        --brand-initial-size: min(7.5cqw, 8rem);
+        --brand-initial-size: min(8cqw, 8.5rem);
     }
 }
 .brand-title {
@@ -136,11 +137,13 @@
 .brand-initials-ready {
     font-family: var(--font-initial);
     font-weight: 400;
+    /* The illuminated glyphs occupy 825/1000 font units. */
+    line-height: 0.825;
 }
 
 .brand-initials-letters {
     position: relative;
-    display: inline-block;
+    display: block;
     z-index: 1;
 }
 
@@ -368,7 +371,7 @@
 /* Narrow screen adjustments */
 @media (max-width: 600px) {
     .encounter-header {
-        --brand-initial-size: clamp(1.5rem, 9vw, 3rem);
+        --brand-initial-size: clamp(1.5rem, 9.5vw, 3.2rem);
         --brand-suffix-size: 0.48em;
 
         padding: var(--space-sm);
@@ -394,7 +397,7 @@
 
     @supports (font-size: 1cqw) {
         .brand-identity {
-            --brand-initial-size: min(11cqw, 3rem);
+            --brand-initial-size: min(11.5cqw, 3.2rem);
         }
     }
 }
@@ -434,6 +437,7 @@
     .brand-initials-ready {
         font-family: var(--font-heading);
         font-weight: 600;
+        line-height: 1.05;
     }
 
     .brand-initials-ornament {
