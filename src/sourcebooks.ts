@@ -2,7 +2,10 @@ import races from './data/race.json';
 import classes from './data/class.json';
 import type { DataEntry, SourceReference } from './models/DataEntry';
 
+export const srdUrl = 'https://media.dndbeyond.com/compendium-images/srd/5.1/SRD_CC_v5.1.pdf';
+
 export const sourcebooks = [
+    { id: 'srd', name: 'Free 2014 rules (SRD 5.1)' },
     { id: 'phb', name: "Player's Handbook" },
     { id: 'dmg', name: "Dungeon Master's Guide" },
     { id: 'mm', name: 'Monster Manual' },

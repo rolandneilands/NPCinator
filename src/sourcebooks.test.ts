@@ -3,6 +3,45 @@ import { generateCharacter, rerollCharacter } from './characterGenerator';
 import { rulesOptions } from './sourcebooks';
 
 describe('Owned-sourcebook filtering', () => {
+    it('admits exact SRD variants and stat blocks without owning their printed alternatives', () => {
+        const { races, classes } = rulesOptions(['srd']);
+        const ancestries = races.map(entry => entry.text);
+        const roles = classes.map(entry => entry.text);
+
+        expect(ancestries).toEqual(
+            expect.arrayContaining([
+                'Hill Dwarf',
+                'Lightfoot Halfling',
+                'Hobgoblin',
+                'Gold Dragonborn'
+            ])
+        );
+        expect(roles).toEqual(
+            expect.arrayContaining([
+                'College of Lore Bard',
+                'Fiend Warlock (Pact of the Chain)',
+                'Bandit Captain'
+            ])
+        );
+        for (const name of ['Mountain Dwarf', 'Glasya Tiefling', 'Emerald Dragonborn', 'Aasimar']) {
+            expect(ancestries).not.toContain(name);
+        }
+        for (const name of [
+            'Path of the Giant Barbarian',
+            'Oath of Conquest Paladin',
+            'Great Old One Warlock (Pact of the Chain)'
+        ]) {
+            expect(roles).not.toContain(name);
+        }
+        expect(
+            classes.find(entry => entry.text === 'Bandit Captain')?.references?.[0]
+        ).toMatchObject({
+            text: 'MM p.344 or SRD p.397',
+            type: 'statblock'
+        });
+        expect(rulesOptions(['mm']).classes.map(entry => entry.text)).toContain('Bandit Captain');
+    });
+
     it('excludes expansion variants when only the core rules are selected', () => {
         const { races, classes } = rulesOptions(['phb', 'dmg']);
 
