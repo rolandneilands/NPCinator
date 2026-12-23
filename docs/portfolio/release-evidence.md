@@ -20,9 +20,17 @@ records the browser, viewport sizes, seed, and displayed build identifier.
 - [Desktop, 1440 × 900](screenshots/fork-820f80b/desktop-cards.webp)
 - [Capture metadata](screenshots/fork-820f80b/metrics.json)
 
-The current baseline still needs a physical iPad Safari and VoiceOver pass for
-the sourcebook picker, superscripts, and clipboard flow, alongside a fresh
-performance measurement and the final shared-release tag.
+### Fork performance follow-up
+
+The next merged revision, [`77c7a1a`](https://github.com/rolandneilands/NPCinator/commit/77c7a1afa589a15d3e7ff5d9635d75eacf00fb87),
+was verified on production on 23 December 2026. In the local Chromium
+benchmark, median First Contentful Paint was 96 ms. The slowest Scry and
+re-roll samples were 34.1 ms and 32.5 ms, respectively, across collections
+of up to 100 NPCs. [Performance baseline and raw results](../ux/performance-history.md#fork-baseline-at-77c7a1a)
+
+Release acceptance still needs the physical iPad Safari and VoiceOver pass
+for the sourcebook picker, superscripts, and clipboard flow, and the final
+shared-release tag.
 
 ## Historical portfolio candidate verification
 
