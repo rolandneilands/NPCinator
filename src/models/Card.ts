@@ -26,24 +26,46 @@ export type RerollField =
     | 'goal'
     | 'patron';
 
-export function cardReferences(card: Card): string {
-    const entries = [
-        card.race,
-        card.charClass,
-        card.background,
-        card.goal,
-        card.challenge,
-        card.patron
-    ];
+const referencedFields = [
+    'race',
+    'charClass',
+    'background',
+    'goal',
+    'challenge',
+    'patron'
+] as const;
 
-    const references = entries.flatMap(entry =>
-        (entry.references ?? []).map(
-            reference =>
+export function cardFootnotes(card: Card) {
+    const numbersByReference = new Map<string, number>();
+    const numbersByField: Partial<Record<RerollField, number[]>> = {};
+
+    for (const field of referencedFields) {
+        const numbers = new Set<number>();
+
+        for (const reference of card[field].references ?? []) {
+            const text = (
                 reference.text ?? [reference.book, reference.pages].filter(Boolean).join(' ')
-        )
-    );
+            )
+                .trim()
+                .replace(/\s+/g, ' ')
+                .replace(/(\d),\s*-(?=\d)/g, '$1-')
+                .replace(/(\d)\s+(?=(?!or\b)\{?[a-z]+\s+p\.)/gi, '$1, ')
+                .replace(/,\s*(?=\S)/g, ', ');
+            if (!text) continue;
 
-    return [...new Set(references.map(text => text.trim()).filter(Boolean))].join(' ');
+            const number = numbersByReference.get(text) ?? numbersByReference.size + 1;
+            numbersByReference.set(text, number);
+            numbers.add(number);
+        }
+
+        if (numbers.size) numbersByField[field] = [...numbers];
+    }
+
+    return { references: [...numbersByReference.keys()], numbersByField };
+}
+
+export function cardReferences(card: Card): string {
+    return cardFootnotes(card).references.join(', ');
 }
 
 export function cardToText(card: Card): string {
@@ -53,26 +75,33 @@ export function cardToText(card: Card): string {
 
     const name = `${clean(card.firstName)} ${clean(card.lastName)}`;
 
-    const identity = sentence(
-        `${clean(card.genderPres)} ` +
-            `${clean(card.race.text)} and ` +
-            `${clean(card.charClass.text)}`
-    );
+    const { references, numbersByField } = cardFootnotes(card);
+    const mark = (field: (typeof referencedFields)[number], text: string) => {
+        const numbers = numbersByField[field];
+        return numbers ? `${text} [${numbers.join(', ')}]` : text;
+    };
+
+    const identity =
+        `${clean(card.genderPres)} ${mark('race', clean(card.race.text))} and ` +
+        mark('charClass', sentence(clean(card.charClass.text)));
 
     const narrative = [
-        sentence(`They were ${clean(card.background.text)}`),
-        sentence(`They are ${clean(card.goal.text)}`),
-        sentence(`They ${clean(card.challenge.text)}`),
-        sentence(patronPrefix(card.patron, card.charClass.text) + clean(card.patron.text))
+        mark('background', sentence(`They were ${clean(card.background.text)}`)),
+        mark('goal', sentence(`They are ${clean(card.goal.text)}`)),
+        mark('challenge', sentence(`They ${clean(card.challenge.text)}`)),
+        mark(
+            'patron',
+            sentence(patronPrefix(card.patron, card.charClass.text) + clean(card.patron.text))
+        )
     ].join(' ');
 
-    const references = cardReferences(card);
+    const notes = references.map((reference, index) => `[${index + 1}] ${reference}`);
 
     return [
         `${name} — ${card.charType}`,
         identity,
         narrative,
-        references ? `References: ${references}` : ''
+        notes.length ? `References: ${notes.join(', ')}` : ''
     ]
         .filter(Boolean)
         .join('\n\n');

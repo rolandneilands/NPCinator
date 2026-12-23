@@ -136,6 +136,18 @@
     color: var(--color-ink-muted);
 }
 
+.card .reference-marker {
+    font-family: var(--font-interface);
+    font-size: 0.7em;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 0;
+}
+
+.rerollable-field .reference-marker {
+    margin-inline-start: 0.15em;
+}
+
 /* Individual field controls */
 
 .rerollable-field {

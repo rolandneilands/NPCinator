@@ -1,11 +1,11 @@
 import '../mainstyle.css';
 
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { patronPrefix } from '../patronSelection';
 import ScryReveal from './ScryReveal';
 import type { Card, RerollField } from '../models/Card';
 
-import { cardReferences, cardToText } from '../models/Card';
+import { cardFootnotes, cardToText } from '../models/Card';
 import { srdUrl } from '../sourcebooks';
 
 interface CardProps {
@@ -25,6 +25,7 @@ interface FieldProps {
     label: string;
     value: string;
     punctuation?: string;
+    notes?: number[];
     onReroll: (field: RerollField) => void;
     disabled?: boolean;
 }
@@ -34,6 +35,7 @@ function RerollableField({
     label,
     value,
     punctuation = '',
+    notes,
     onReroll,
     disabled = false
 }: FieldProps) {
@@ -50,16 +52,17 @@ function RerollableField({
                 <span className="field-ending">
                     {lastWord}
                     {ending}
-                    <button
-                        type="button"
-                        className="reroll-button"
-                        aria-label={`Re-roll ${label}`}
-                        title={`Re-roll ${label}`}
-                        onClick={() => onReroll(field)}
-                        disabled={disabled}
-                    />
                 </span>
             </span>
+            {notes && <sup className="reference-marker">{notes.join(',')}</sup>}
+            <button
+                type="button"
+                className="reroll-button"
+                aria-label={`Re-roll ${label}`}
+                title={`Re-roll ${label}`}
+                onClick={() => onReroll(field)}
+                disabled={disabled}
+            />
         </span>
     );
 }
@@ -95,6 +98,8 @@ export default function CharCard({
         }
     }
 
+    const { references, numbersByField } = cardFootnotes(char);
+
     function field(key: RerollField, label: string, value: string, punctuation = '') {
         return (
             <RerollableField
@@ -102,6 +107,7 @@ export default function CharCard({
                 label={label}
                 value={value}
                 punctuation={punctuation}
+                notes={numbersByField[key]}
                 onReroll={onReroll}
                 disabled={mutationsDisabled}
             />
@@ -198,27 +204,33 @@ export default function CharCard({
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
 
-            <p className="cardReferences">
-                References:{' '}
-                {cardReferences(char)
-                    .split(/(SRD p\.\d+(?:-\d+)?)/g)
-                    .map((reference, index) => {
-                        const page = /^SRD p\.(\d+)/.exec(reference)?.[1];
+            {references.length > 0 && (
+                <p className="cardReferences">
+                    References:{' '}
+                    {references.map((reference, index) => (
+                        <Fragment key={reference}>
+                            {index > 0 && ', '}
+                            <sup className="reference-marker">{index + 1}</sup>{' '}
+                            {reference.split(/(SRD p\.\d+(?:-\d+)?)/g).map((part, partIndex) => {
+                                const page = /^SRD p\.(\d+)/.exec(part)?.[1];
 
-                        return page ? (
-                            <a
-                                key={index}
-                                href={`${srdUrl}#page=${page}`}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                {reference}
-                            </a>
-                        ) : (
-                            reference
-                        );
-                    })}
-            </p>
+                                return page ? (
+                                    <a
+                                        key={partIndex}
+                                        href={`${srdUrl}#page=${page}`}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                    >
+                                        {part}
+                                    </a>
+                                ) : (
+                                    part
+                                );
+                            })}
+                        </Fragment>
+                    ))}
+                </p>
+            )}
             {(reveal || banishing) && onRevealComplete && (
                 <ScryReveal
                     key={banishing ? 'banish' : 'reveal'}
