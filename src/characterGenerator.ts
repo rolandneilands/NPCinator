@@ -3,8 +3,6 @@ import type { Card, RerollField } from './models/Card';
 import type { DataEntry, PatronEntry } from './models/DataEntry';
 
 import dataSurname from './data/surnames.json';
-import dataRace from './data/race.json';
-import dataClass from './data/class.json';
 import dataBackground from './data/background.json';
 import dataChallenge from './data/challenge.json';
 import dataGoal from './data/goal.json';
@@ -12,6 +10,8 @@ import dataSyllables from './data/syllables.json';
 import dataPatron from './data/patron.json';
 import { pickPatron } from './patronSelection';
 import { weightedPick, entryWeight } from './weightedPick';
+import { rulesOptions } from './sourcebooks';
+import type { RulesOptions } from './sourcebooks';
 
 type ConsonantPosition = 'initial' | 'internal' | 'final';
 
@@ -33,8 +33,7 @@ const finalConsonants = consonantsFor('final');
 
 const surnames = dataSurname['Surnames'];
 
-const races = dataRace['Race'] as DataEntry[];
-const classes = dataClass['Class'] as DataEntry[];
+const allRules = rulesOptions(null);
 const backgrounds = dataBackground['Background'] as DataEntry[];
 const challenges = dataChallenge['Challenge'] as DataEntry[];
 const goals = dataGoal['Goal'] as DataEntry[];
@@ -145,9 +144,10 @@ function differentFirstName(current: string, random: () => number): string {
 export function generateCharacter(
     id: number,
     charType: string,
-    random: () => number = Math.random
+    random: () => number = Math.random,
+    rules: RulesOptions = allRules
 ): Card {
-    const charClass = randomEntry(classes, random);
+    const charClass = randomEntry(rules.classes, random);
 
     return {
         id,
@@ -155,7 +155,7 @@ export function generateCharacter(
         firstName: genFirstName(random),
         lastName: randomEntry(surnames, random),
         genderPres: randomEntry(genders, random),
-        race: randomEntry(races, random),
+        race: randomEntry(rules.races, random),
         charClass,
         background: weightedPick(backgrounds, charType, random),
         challenge: weightedPick(challenges, charType, random),
@@ -166,7 +166,8 @@ export function generateCharacter(
 export function rerollCharacter(
     card: Card,
     field: RerollField,
-    random: () => number = Math.random
+    random: () => number = Math.random,
+    rules: RulesOptions = allRules
 ): Card {
     switch (field) {
         case 'firstName':
@@ -190,13 +191,13 @@ export function rerollCharacter(
         case 'race':
             return {
                 ...card,
-                race: differentEntry(races, card.race, random)
+                race: differentEntry(rules.races, card.race, random)
             };
 
         case 'charClass':
             return {
                 ...card,
-                charClass: differentEntry(classes, card.charClass, random)
+                charClass: differentEntry(rules.classes, card.charClass, random)
             };
 
         case 'background':
