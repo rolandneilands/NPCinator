@@ -407,6 +407,8 @@ are not required for the shared release.
 | 16               | External application integration               |
 | 17               | Attribute locking                              |
 
+Story 6.4f.1: the mask refresh is implemented in the fork and pending review; portrait-mobile wordmark refinement remains deferred.
+
 Additional ruleset support, advanced character
 editing, comprehensive stat blocks and other
 expanded generation capabilities are outside

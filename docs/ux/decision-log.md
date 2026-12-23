@@ -40,7 +40,9 @@ Font permission: Marwan Aridi gave NPCinator written permission
 to continue using the original initial caps. See
 [content attribution and licensing](../attribution.md#fonts-and-artwork).
 
-Outstanding: Portrait-mobile wordmark legibility and logo refresh.
+Logo refresh: Option E combines C's botanical ornamentation with D's burnished copper and patinated blue-green split mask. An informal straw poll recorded many split votes between C and D; E was selected as a design synthesis, not a measured poll winner. Use the same mask in the header, favicon, install icons and sharing image.
+
+Outstanding: Portrait-mobile wordmark legibility and physical device review of the refreshed logo.
 
 ## D002 — Responsive character collection
 
