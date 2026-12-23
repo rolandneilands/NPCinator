@@ -83,6 +83,9 @@ export default function SourcebookFilter({ selected, onApply }: Props) {
                             Select books that together offer at least one ancestry and class.
                         </p>
                         <div className="sourcebook-actions">
+                            <button type="button" onClick={() => setDraft(['srd'])}>
+                                Free rules only
+                            </button>
                             <button
                                 type="button"
                                 onClick={() => setDraft(allSelected ? [] : allBookIds)}

@@ -6,6 +6,7 @@ import ScryReveal from './ScryReveal';
 import type { Card, RerollField } from '../models/Card';
 
 import { cardReferences, cardToText } from '../models/Card';
+import { srdUrl } from '../sourcebooks';
 
 interface CardProps {
     char: Card;
@@ -197,7 +198,27 @@ export default function CharCard({
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
 
-            <p className="cardReferences">References: {cardReferences(char)}</p>
+            <p className="cardReferences">
+                References:{' '}
+                {cardReferences(char)
+                    .split(/(SRD p\.\d+(?:-\d+)?)/g)
+                    .map((reference, index) => {
+                        const page = /^SRD p\.(\d+)/.exec(reference)?.[1];
+
+                        return page ? (
+                            <a
+                                key={index}
+                                href={`${srdUrl}#page=${page}`}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {reference}
+                            </a>
+                        ) : (
+                            reference
+                        );
+                    })}
+            </p>
             {(reveal || banishing) && onRevealComplete && (
                 <ScryReveal
                     key={banishing ? 'banish' : 'reveal'}
