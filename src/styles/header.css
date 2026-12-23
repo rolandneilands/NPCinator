@@ -204,6 +204,16 @@
     margin: var(--space-md) auto 0;
 }
 
+.encounter-intro {
+    grid-column: 1 / -1;
+    grid-row: 1;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
 .encounter-prompt {
     grid-column: 1;
     grid-row: 1;
@@ -223,6 +233,100 @@
     line-height: 1.5;
     text-align: left;
     overflow-wrap: anywhere;
+}
+
+/* Sourcebook filter */
+
+.sourcebook-toggle,
+.sourcebook-actions button {
+    box-sizing: border-box;
+    min-height: var(--touch-target);
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
+    background: var(--color-secondary);
+    color: var(--color-ivory);
+    cursor: pointer;
+}
+
+.sourcebook-toggle {
+    grid-column: 3;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    min-width: var(--touch-target);
+}
+
+.sourcebook-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+}
+
+.sourcebook-toggle[data-active='true'],
+.sourcebook-actions button:last-child:not(:disabled) {
+    background: var(--color-brass);
+    color: var(--color-ink);
+}
+
+.sourcebook-panel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    max-width: 30rem;
+    min-width: 0;
+    box-sizing: border-box;
+    justify-self: end;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-brass);
+    border-radius: var(--radius-sm);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.sourcebook-panel fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.sourcebook-panel legend {
+    padding: 0;
+    color: var(--color-brass);
+    font-weight: 600;
+}
+
+.sourcebook-panel p {
+    margin: var(--space-xs) 0;
+}
+
+.sourcebook-choices label {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    gap: var(--space-sm);
+}
+
+.sourcebook-choices input {
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--color-brass);
+}
+
+.sourcebook-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+}
+
+.sourcebook-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 /* Native generation controls */
@@ -358,6 +462,10 @@
 }
 
 @media (max-width: 440px) {
+    .encounter-intro .banish-button {
+        padding-inline: var(--space-xs);
+    }
+
     .scry-button {
         padding-inline: var(--space-sm);
     }

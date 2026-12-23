@@ -9,6 +9,8 @@ import { usePWAUpdates } from '../hooks/usePWAUpdates';
 
 import CharCard from './Card';
 import BrandInitials from './BrandInitials';
+import SourcebookFilter from './SourcebookFilter';
+import { readSourcebooks, rulesOptions, saveSourcebooks } from '../sourcebooks';
 import { useScryMotion } from '../hooks/useScryMotion';
 import type { Card, RerollField } from '../models/Card';
 import { recordDiagnostic } from '../services/diagnostics';
@@ -57,6 +59,9 @@ export default function Main() {
 
     const pwa = usePWAUpdates();
     const { beStill, setBeStill, systemReduced, motionEnabled } = useScryMotion();
+
+    const [selectedBooks, setSelectedBooks] = useState(readSourcebooks);
+    const rules = rulesOptions(selectedBooks);
 
     const [revealingIds, setRevealingIds] = useState<number[]>([]);
     const [banishingCards, setBanishingCards] = useState<Card[]>([]);
@@ -116,7 +121,7 @@ export default function Main() {
 
         if (conflict || banishing || pwa.applying) return;
 
-        const card = generateCharacter(nextId.current++, charType);
+        const card = generateCharacter(nextId.current++, charType, undefined, rules);
 
         if (motionEnabled) {
             setRevealingIds(previous => [...previous, card.id]);
@@ -142,7 +147,18 @@ export default function Main() {
 
         finishReveal(cardId);
 
-        const replacement = rerollCharacter(current, field);
+        const replacement = rerollCharacter(current, field, undefined, rules);
+
+        if (
+            selectedBooks &&
+            (field === 'race' || field === 'charClass') &&
+            replacement[field] === current[field]
+        ) {
+            setAnnouncement(
+                `No other ${rerollLabels[field].toLowerCase()} matches your selected books.`
+            );
+            return;
+        }
 
         setCharList(previous => previous.map(card => (card.id === cardId ? replacement : card)));
 
@@ -283,21 +299,30 @@ export default function Main() {
                 </div>
                 <form className="encounter-form" onSubmit={generateNewChar}>
                     <div className="encounter-controls">
-                        <p className="encounter-prompt" aria-live="polite">
-                            {encounterPrompts[charType] ?? encounterPrompts.Character}
-                        </p>
+                        <div className="encounter-intro">
+                            <p className="encounter-prompt" aria-live="polite">
+                                {encounterPrompts[charType] ?? encounterPrompts.Character}
+                            </p>
 
-                        {charList.length >= 2 && (
-                            <button
-                                type="button"
-                                className="banish-button"
-                                onClick={banishAll}
-                                disabled={Boolean(conflict) || banishing || pwa.applying}
-                                title="Clear the entire NPC collection"
-                            >
-                                Banish All
-                            </button>
-                        )}
+                            {charList.length >= 2 && (
+                                <button
+                                    type="button"
+                                    className="banish-button"
+                                    onClick={banishAll}
+                                    disabled={Boolean(conflict) || banishing || pwa.applying}
+                                    title="Clear the entire NPC collection"
+                                >
+                                    Banish All
+                                </button>
+                            )}
+                            <SourcebookFilter
+                                selected={selectedBooks}
+                                onApply={books => {
+                                    setSelectedBooks(books);
+                                    saveSourcebooks(books);
+                                }}
+                            />
+                        </div>
 
                         <select
                             id="charlist"
