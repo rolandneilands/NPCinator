@@ -17,25 +17,88 @@ jobs:
         name: Build and Chromium
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        defaults:
+            run:
+                shell: bash
 
         steps:
             - name: Checkout repository
+              id: checkout
               uses: actions/checkout@v7
 
             - name: Configure Node
+              id: node
               uses: actions/setup-node@v7
               with:
                   node-version-file: '.nvmrc'
                   cache: npm
 
             - name: Install dependencies
-              run: npm ci
+              id: dependencies
+              run: |
+                  mkdir -p logs
+                  npm ci 2>&1 | tee logs/install.log
 
             - name: Build and run project checks
-              run: npm run build
+              id: build
+              run: npm run build 2>&1 | tee logs/build.log
 
             - name: Install Chromium and Linux dependencies
-              run: npx playwright install --with-deps --only-shell chromium
+              id: browser_setup
+              run: npx playwright install --with-deps --only-shell chromium 2>&1 | tee logs/browser-install.log
 
             - name: Run Chromium regression tests
-              run: npm run test:browser:build
+              id: chromium
+              run: npm run test:browser:build 2>&1 | tee logs/chromium.log
+
+            - name: Save failure reports
+              id: reports
+              if: ${{ failure() }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: npcinator-pr-failure-attempt-${{ github.run_attempt }}
+                  path: |
+                      logs/
+                      test-results/
+                      playwright-report/
+                  if-no-files-found: ignore
+                  retention-days: 14
+
+            - name: Summarize PR verification
+              if: ${{ !cancelled() }}
+              env:
+                  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+                  CHECKOUT: ${{ steps.checkout.outcome }}
+                  NODE: ${{ steps.node.outcome }}
+                  DEPENDENCIES: ${{ steps.dependencies.outcome }}
+                  BUILD: ${{ steps.build.outcome }}
+                  BROWSER_SETUP: ${{ steps.browser_setup.outcome }}
+                  CHROMIUM: ${{ steps.chromium.outcome }}
+                  FAILURE_REPORTS: ${{ steps.reports.outputs.artifact-url }}
+              run: |
+                  status() {
+                    case "$1" in
+                      success) printf 'Passed' ;;
+                      failure) printf 'Failed' ;;
+                      cancelled) printf 'Cancelled' ;;
+                      *) printf 'Not run' ;;
+                    esac
+                  }
+
+                  {
+                    printf '## Build and Chromium\n\n'
+                    printf 'PR head: `%s` · Tested revision: `%s`\n\n' "${PR_HEAD:0:7}" "${GITHUB_SHA:0:7}"
+                    printf '| Check | Result |\n| --- | --- |\n'
+                    printf '| Checkout | %s |\n' "$(status "$CHECKOUT")"
+                    printf '| Configure Node | %s |\n' "$(status "$NODE")"
+                    printf '| Install npm dependencies | %s |\n' "$(status "$DEPENDENCIES")"
+                    printf '| Typecheck, lint, formatting, datasets, unit tests and production build | %s |\n' "$(status "$BUILD")"
+                    printf '| Install Chromium | %s |\n' "$(status "$BROWSER_SETUP")"
+                    printf '| Chromium regression suite | %s |\n\n' "$(status "$CHROMIUM")"
+
+                    if [ -n "$FAILURE_REPORTS" ]; then
+                      printf '[Download failure reports](%s) · logs, test results, and any available Playwright screenshots and traces. Kept for 14 days.\n\n' "$FAILURE_REPORTS"
+                    fi
+
+                    printf '[Workflow logs](%s/%s/actions/runs/%s)\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+                  } >> "$GITHUB_STEP_SUMMARY"

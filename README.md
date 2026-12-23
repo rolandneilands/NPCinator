@@ -42,7 +42,9 @@ Co-developed by Jacob Neilands and Roland Neilands.
   deletion using Revivify.
 - Clear multiple characters using Banish All.
 - Discover relevant published material through
-  sourcebook references.
+  sourcebook references with numbered footnotes.
+- Filter ancestry, class, and rules-dependent challenges by
+  sourcebook, including a Free rules only preset for the 2014 SRD 5.1.
 - Preserve and recover the current character collection.
 - Responsive mobile, tablet and desktop layouts.
 - Optional atmospheric reveal animation.
@@ -150,16 +152,21 @@ version used by the configured build environment.
 ### Getting started
 
 ```bash
-git clone https://github.com/Wraith908/personal-website.git
-cd personal-website
+git clone https://github.com/rolandneilands/NPCinator.git
+cd NPCinator
 npm ci
 npm run dev
 ```
 
 Open the local address displayed by Vite.
 
-GitHub Codespaces can also be used for browser-based
-development.
+The NPCinator fork is the active development repository.
+The [original repository](https://github.com/Wraith908/personal-website)
+preserves the shared portfolio history.
+
+Use the Netlify Deploy Preview to review a pull request on an iPad.
+GitHub Codespaces is available when you need an interactive terminal
+or a development server.
 
 ### Development commands
 
@@ -215,6 +222,12 @@ applicable verification modes.
 Review any resulting changes before committing.
 
 ### Verification reports
+
+Open **Build and Chromium → Details → Summary** from a pull request
+to see each verification stage and its result. If a run fails,
+download the failure reports from the summary. The archive contains
+the logs and any test results, Playwright report, screenshots, and
+traces that the failed run produced. Archives are kept for 14 days.
 
 | Location                 | Contents                                                |
 | ------------------------ | ------------------------------------------------------- |
