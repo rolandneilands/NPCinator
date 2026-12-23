@@ -164,12 +164,13 @@ for (const viewport of viewports) {
             expect(mask.bottom).toBeGreaterThan(mask.top);
             expect(initials.bottom).toBeGreaterThan(initials.top);
             const tolerance = Math.max(3, (initials.bottom - initials.top) * 0.04);
-            expect(Math.abs(mask.top - initials.top), 'Visual top edges').toBeLessThanOrEqual(
-                tolerance
-            );
+            expect(
+                Math.abs(mask.top - initials.top),
+                `Visual top edges: ${JSON.stringify(alignment)}`
+            ).toBeLessThanOrEqual(tolerance);
             expect(
                 Math.abs(mask.bottom - initials.bottom),
-                'Visual bottom edges'
+                `Visual bottom edges: ${JSON.stringify(alignment)}`
             ).toBeLessThanOrEqual(tolerance);
         }
 

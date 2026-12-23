@@ -368,6 +368,14 @@
     }
 }
 
+/* Romantique's painted area sits above the CSS line box in Chromium. */
+@media (min-width: 601px) {
+    .brand-initials-ready .brand-initials-letters,
+    .brand-initials-ready .brand-initials-ornament {
+        transform: translateY(0.11em);
+    }
+}
+
 /* Narrow screen adjustments */
 @media (max-width: 600px) {
     .encounter-header {
@@ -442,6 +450,10 @@
 
     .brand-initials-ornament {
         display: none;
+    }
+
+    .brand-initials-ready .brand-initials-letters {
+        transform: none;
     }
 
     .brand-initials,
