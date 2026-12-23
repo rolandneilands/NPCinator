@@ -63,7 +63,8 @@ export default function SourcebookFilter({ selected, onApply }: Props) {
                         <fieldset aria-describedby="sourcebook-help">
                             <legend>Sourcebooks I have</legend>
                             <p id="sourcebook-help">
-                                Filter ancestry and class for new characters and re-rolls.
+                                Apply your selected books to new ancestry and class rolls. Existing
+                                cards keep their values until you re-roll.
                             </p>
                             <div className="sourcebook-choices">
                                 {sourcebooks.map(book => (

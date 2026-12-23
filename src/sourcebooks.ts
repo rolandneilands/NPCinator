@@ -8,7 +8,10 @@ export const sourcebooks = [
     { id: 'mm', name: 'Monster Manual' },
     { id: 'vgm', name: "Volo's Guide to Monsters" },
     { id: 'mtf', name: "Mordenkainen's Tome of Foes" },
-    { id: 'tcoe', name: "Tasha's Cauldron of Everything" }
+    { id: 'tcoe', name: "Tasha's Cauldron of Everything" },
+    { id: 'xge', name: "Xanathar's Guide to Everything" },
+    { id: 'ftd', name: "Fizban's Treasury of Dragons" },
+    { id: 'bpgotg', name: 'Bigby Presents: Glory of the Giants' }
 ] as const;
 
 export type SourcebookId = (typeof sourcebooks)[number]['id'];
@@ -18,16 +21,24 @@ const storageKey = 'npcinator.sourcebooks';
 const allRules = { races: races.Race as DataEntry[], classes: classes.Class as DataEntry[] };
 export type RulesOptions = typeof allRules;
 
-function bookCode(reference: SourceReference): string | undefined {
-    return (reference.book ?? reference.text?.trim().split(/\s+/, 1)[0])?.trim().toLowerCase();
+function matchesReference(reference: SourceReference, books: ReadonlySet<string>): boolean {
+    if (reference.book) return books.has(reference.book.trim().toLowerCase());
+
+    // A base rule and an expansion are both required unless the citation offers alternatives.
+    return (reference.text ?? '').split(/\bor\b/i).some(citation => {
+        const codes = Array.from(citation.matchAll(/\b([a-z]+)\s+(?:p\.\s*)?\d/gi), match =>
+            match[1].toLowerCase()
+        );
+        return codes.length > 0 && codes.every(code => books.has(code));
+    });
 }
 
 export function rulesOptions(selected: SourcebookSelection): RulesOptions {
     if (selected === null) return allRules;
 
     const books = new Set<string>(selected);
-    const matches = (entry: DataEntry) =>
-        entry.references?.some(reference => books.has(bookCode(reference) ?? ''));
+    const matches = ({ references = [] }: DataEntry) =>
+        references.length > 0 && references.every(reference => matchesReference(reference, books));
 
     return {
         races: allRules.races.filter(matches),
