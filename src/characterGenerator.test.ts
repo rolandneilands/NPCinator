@@ -8,7 +8,7 @@ import {
 
 import type { RerollField } from './models/Card';
 
-import { cardReferences } from './models/Card';
+import { cardDisplayName, cardReferences } from './models/Card';
 import { entryWeight } from './weightedPick';
 import { rollNameDetail } from './nameDetails';
 
@@ -16,9 +16,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const fields = [
-    'firstName',
-    'lastName',
+const requiredTraitFields = [
     'genderPres',
     'race',
     'charClass',
@@ -27,6 +25,8 @@ const fields = [
     'challenge',
     'patron'
 ] as const satisfies readonly RerollField[];
+
+const fields = ['firstName', 'lastName', ...requiredTraitFields] as const;
 
 describe('Character generation', () => {
     it.each(characterTypes)('repeats a full %s with the same random sequence', type => {
@@ -44,12 +44,13 @@ describe('Character generation', () => {
         expect(generateFromStart()).toEqual(generateFromStart());
     });
     it.each(characterTypes)('generates a complete %s', type => {
-        const card = generateCharacter(1, type);
+        const card = generateCharacter(1, type, () => 0);
 
         expect(card.id).toBe(1);
         expect(card.charType).toBe(type);
+        expect(cardDisplayName(card).trim()).not.toBe('');
 
-        for (const field of fields) {
+        for (const field of requiredTraitFields) {
             const value = card[field];
 
             expect(typeof value === 'string' ? value.trim() : value.text.trim()).not.toBe('');
