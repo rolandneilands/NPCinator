@@ -10,10 +10,11 @@ It balances practical Dungeon Master needs,
 product quality, maintainability and sustainable
 software delivery.
 
-The roadmap concludes with a stable, documented
-shared release that preserves the application's
-functionality, development history and supporting
-evidence.
+The [shared release, v0.2.0](https://github.com/rolandneilands/NPCinator/releases/tag/v0.2.0),
+was published on 24 December 2026 from production
+revision `fcf91df`. The [release evidence](../portfolio/release-evidence.md#published-shared-release--24-december-2026)
+records acceptance, build provenance and known limitations.
+This roadmap also retains ongoing maintenance and deferred ideas.
 
 ## Guiding documents
 
@@ -279,7 +280,8 @@ demonstrated benefit.
 The [fork workflow](../../AGENTS.md) uses draft PRs, required GitHub verification,
 and Netlify previews for iPad review. The PR check provides a concise
 job summary and a downloadable failure report when available.
-Measure overlap between GitHub and Netlify before changing deployment gates.
+The delivery workflow supported the shared release. Measuring overlap between
+GitHub and Netlify is an ongoing tooling follow-up before any change to deployment gates.
 
 ### B6 — Reusable generation engine
 
@@ -351,7 +353,7 @@ transfer between browsers or devices is required.
 
 ### B10 — Portfolio evidence and release acceptance
 
-Status: In progress.
+Status: Complete.
 Commitment: Required.
 
 Consolidate evidence of product design,
@@ -365,19 +367,20 @@ results and known limitations.
 Complete the final assessment against
 the release acceptance criteria.
 
-Confirm applicable content licences,
-attribution and distribution permissions.
+The [acceptance review](../portfolio/release-evidence.md#shared-release-acceptance-review--24-december-2026)
+records the review of attribution, shipped notices and known exceptions.
 
 ### B11 — Shared release and repository transition
 
-Status: In progress.
+Status: Complete.
 Commitment: Required.
 Historical story: 14.
 
 The [repository handover](../portfolio/release-evidence.md#repository-handover-scope)
 is recorded. The fork serves production and the original project
-preserves the shared portfolio reference. The final shared-release
-tag remains part of release acceptance.
+preserves the shared portfolio reference. The
+[published v0.2.0 release](https://github.com/rolandneilands/NPCinator/releases/tag/v0.2.0)
+provides the stable reference for both contributors.
 
 Preserve a stable, independently accessible
 reference release for both contributors.
