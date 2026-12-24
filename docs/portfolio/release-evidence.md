@@ -28,9 +28,22 @@ benchmark, median First Contentful Paint was 96 ms. The slowest Scry and
 re-roll samples were 34.1 ms and 32.5 ms, respectively, across collections
 of up to 100 NPCs. [Performance baseline and raw results](../ux/performance-history.md#fork-baseline-at-77c7a1a)
 
-Release acceptance still needs the physical iPad Safari and VoiceOver pass
-for the sourcebook picker, superscripts, and clipboard flow, and the final
-shared-release tag.
+### Production iPad Safari and VoiceOver acceptance — 24 December 2026
+
+The maintainer confirmed that the following checks passed on a physical iPad
+using Safari and VoiceOver against [npcinator.com](https://npcinator.com/).
+Production was verified at [`a527aa2`](https://github.com/rolandneilands/NPCinator/commit/a527aa2b2f4eaac95f6c8b24ee7379fac18554ab),
+the merge of [PR #25](https://github.com/rolandneilands/NPCinator/pull/25).
+
+- Added a nickname and title to an existing card, heard the control labels,
+  and verified focus followed the control after adding. The name survived
+  a refresh.
+- Applied **Free rules only**, generated a card, and verified that the
+  superscript numbers were readable and matched the references in the
+  copied text.
+
+VoiceOver links from superscripts to references remain deferred.
+The final shared-release tag remains pending.
 
 ## Historical portfolio candidate verification
 
