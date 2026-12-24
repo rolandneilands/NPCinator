@@ -72,15 +72,32 @@ describe('expanded relationship hooks', () => {
         ['suspected-poisoner', 'suspected poisoner'],
         ['diversion-partners', 'accomplice'],
         ['errand-employer', 'employer'],
-        ['cure-for-loved-one', 'loved one']
+        ['cure-for-loved-one', 'loved one'],
+        ['blamed-victim', 'victim'],
+        ['plague-burials', 'plague victim'],
+        ['plague-transport', 'plague victim'],
+        ['hidden-victims', 'victim'],
+        ['late-lover', 'late lover'],
+        ['late-child', 'late child'],
+        ['suspect-search', 'suspect'],
+        ['framed-outsider', 'scapegoat'],
+        ['alibi-search', 'alibi witness'],
+        ['alibi-check', 'person with an alibi'],
+        ['foul-play', 'person of interest'],
+        ['murder-pursuit', 'suspected killer'],
+        ['recent-robbery', 'robber'],
+        ['stalker-sender', 'person who sent it'],
+        ['hunter-and-quarry', 'hunter'],
+        ['tip-off', 'informant']
     ])('links the existing %s entry and renders both sides', (hookId, role) => {
         const hook = getHook(hookId)!;
         const rows = hook.field === 'goal' ? goalData.Goal : challengeData.Challenge;
-        const entry = rows.find(row => row.text === hook.entry);
-        expect(entry).toBeDefined();
-
-        const card = { ...base, challenge: { text: 'are tired' }, [hook.field]: entry! };
-        expect(hookForCard(card)?.id).toBe(hookId);
+        for (const text of [hook.entry, ...(hook.aliases ?? [])]) {
+            const entry = rows.find(row => row.text === text);
+            expect(entry).toBeDefined();
+            const card = { ...base, challenge: { text: 'are tired' }, [hook.field]: entry! };
+            expect(hookForCard(card)?.id).toBe(hookId);
+        }
 
         const link = { hookId, sourceId: 0, counterpartId: 1 };
         expect(linkPresentation(link, 0)).toMatchObject({ role, otherId: 1 });

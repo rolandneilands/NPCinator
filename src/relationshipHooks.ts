@@ -21,6 +21,7 @@ function captive(role: string, lines: RelationshipLines): ExtraRole {
 interface Hook {
     field: 'goal' | 'challenge';
     entry: string;
+    aliases?: string[];
     roles: [string, string];
     lines: RelationshipLines;
     captivity?: ExtraRole;
@@ -38,6 +39,223 @@ interface Hook {
 }
 
 const hooks: Record<string, Hook> = {
+    'blamed-victim': {
+        field: 'goal',
+        entry: 'blaming a victim',
+        roles: ['accuser', 'victim'],
+        profile: 'ordinary',
+        prompt: 'Scry who they’re blaming?',
+        lines: [
+            'Is blaming {other} for what happened to them.',
+            'Was harmed and is now being blamed for it by {other}.'
+        ]
+    },
+    'plague-burials': {
+        field: 'goal',
+        entry: 'burning plague victims',
+        roles: ['funeral worker', 'plague victim'],
+        profile: 'ordinary',
+        prompt: 'Scry a plague victim?',
+        scene: {
+            secondary: {
+                role: 'second plague victim',
+                prompt: 'Scry another plague victim?',
+                lines: [
+                    'Is preparing the remains of {other} for funeral rites.',
+                    'Died in the outbreak. {other} is preparing their funeral rites.'
+                ]
+            }
+        },
+        lines: [
+            'Is preparing the remains of {other}, who died in the outbreak.',
+            'Died in the outbreak. {other} is tending to their remains.'
+        ]
+    },
+    'plague-transport': {
+        field: 'goal',
+        entry: 'carting plague victims',
+        roles: ['cart driver', 'plague victim'],
+        profile: 'ordinary',
+        prompt: 'Scry a plague victim?',
+        scene: {
+            secondary: {
+                role: 'second plague victim',
+                prompt: 'Scry another plague victim?',
+                lines: [
+                    'Is transporting {other}, who was struck by the plague.',
+                    'Was struck by the plague and is being transported by {other}.'
+                ]
+            }
+        },
+        lines: [
+            'Is transporting {other}, who was struck by the plague.',
+            'Was struck by the plague and is being transported by {other}.'
+        ]
+    },
+    'hidden-victims': {
+        field: 'goal',
+        entry: 'quietly killing and disposing of victims without being detected',
+        roles: ['killer', 'victim'],
+        profile: 'ordinary',
+        prompt: 'Scry a victim?',
+        scene: {
+            secondary: {
+                role: 'second victim',
+                prompt: 'Scry another victim?',
+                lines: [
+                    'Is concealing their involvement in {other}’s death.',
+                    'Was another victim of {other} and is now deceased.'
+                ]
+            }
+        },
+        lines: [
+            'Is concealing their involvement in {other}’s death.',
+            'Is deceased. Their death is being covered up by {other}.'
+        ]
+    },
+    'late-lover': {
+        field: 'goal',
+        entry: 'raising their dead lover',
+        roles: ['mourner', 'late lover'],
+        profile: 'ordinary',
+        prompt: 'Scry their late lover?',
+        lines: [
+            'Is trying to bring {other}, their late lover, back from the dead.',
+            'Is deceased. In life they were the lover of {other}, who hopes to bring them back.'
+        ]
+    },
+    'late-child': {
+        field: 'goal',
+        entry: 'raising their dead child',
+        roles: ['parent', 'late child'],
+        profile: 'ordinary',
+        prompt: 'Scry their late child?',
+        lines: [
+            'Is trying to bring their late child, {other}, back from the dead.',
+            'Is deceased. Their parent {other} is trying to bring them back.'
+        ]
+    },
+    'suspect-search': {
+        field: 'goal',
+        entry: 'looking for suspects matching a description',
+        aliases: ['looking for any suspect at a scene'],
+        roles: ['investigator', 'suspect'],
+        profile: 'ordinary',
+        prompt: 'Scry a suspect?',
+        lines: [
+            'Wants to question {other} about the incident.',
+            'Has drawn {other}’s attention as someone to question about the incident.'
+        ],
+        party: 'Thinks a description from the scene might fit one of you and asks for your account.'
+    },
+    'framed-outsider': {
+        field: 'goal',
+        entry: 'looking for any outsider to frame as a suspect',
+        roles: ['schemer', 'scapegoat'],
+        profile: 'ordinary',
+        prompt: 'Scry who they plan to frame?',
+        lines: [
+            'Plans to pin the blame on the outsider {other}.',
+            'Is being set up to take the blame by {other}.'
+        ],
+        party: 'Is looking for a way to pin the blame on one of you.'
+    },
+    'alibi-search': {
+        field: 'goal',
+        entry: 'looking for an alibi',
+        roles: ['suspect', 'alibi witness'],
+        profile: 'ordinary',
+        prompt: 'Scry who might vouch for them?',
+        lines: [
+            'Hopes {other} can vouch for their whereabouts.',
+            'May be able to account for where {other} was at the time.'
+        ]
+    },
+    'alibi-check': {
+        field: 'goal',
+        entry: 'confirming an alibi',
+        roles: ['investigator', 'person with an alibi'],
+        profile: 'ordinary',
+        prompt: 'Scry whose alibi they’re checking?',
+        lines: [
+            'Is checking whether {other}’s alibi holds up.',
+            'Has given {other} an alibi to verify.'
+        ]
+    },
+    'foul-play': {
+        field: 'goal',
+        entry: 'investigating evidence of foul play',
+        roles: ['investigator', 'person of interest'],
+        profile: 'ordinary',
+        prompt: 'Scry who the evidence points to?',
+        lines: [
+            'Has found evidence that may connect {other} to a suspicious incident.',
+            'May be connected to the incident that {other} is investigating.'
+        ]
+    },
+    'murder-pursuit': {
+        field: 'goal',
+        entry: 'trying to apprehend a murderer',
+        roles: ['pursuer', 'suspected killer'],
+        profile: 'hostile',
+        prompt: 'Scry the suspected killer?',
+        scene: {
+            secondary: {
+                role: 'victim',
+                lines: [
+                    'Is seeking answers about the death of {other}.',
+                    'Is deceased. {other} is investigating their death.'
+                ]
+            },
+            connection: [
+                'Is suspected of killing {other}.',
+                'Is deceased. {other} is suspected of involvement in their death.'
+            ]
+        },
+        lines: [
+            'Is pursuing {other}, a suspect in a killing.',
+            'Is being sought for questioning by {other}.'
+        ]
+    },
+    'recent-robbery': {
+        field: 'challenge',
+        entry: 'have just been robbed',
+        aliases: [
+            "are just noticing they've been robbed",
+            "don't realise they've just been robbed"
+        ],
+        roles: ['robbery victim', 'robber'],
+        profile: 'hostile',
+        prompt: 'Scry who robbed them?',
+        lines: ['Was recently robbed by {other}.', 'Recently robbed {other}.']
+    },
+    'stalker-sender': {
+        field: 'challenge',
+        entry: 'have an invisible stalker hunting them',
+        roles: ['quarry', 'person who sent it'],
+        profile: 'hostile',
+        prompt: 'Scry who sent the stalker?',
+        lines: [
+            'Is being hunted by an invisible stalker sent by {other}.',
+            'Sent an invisible stalker to hunt {other}.'
+        ]
+    },
+    'hunter-and-quarry': {
+        field: 'challenge',
+        entry: 'are being hunted',
+        roles: ['quarry', 'hunter'],
+        profile: 'hostile',
+        prompt: 'Scry who’s hunting them?',
+        lines: ['Is being hunted by {other}.', 'Is hunting {other}.']
+    },
+    'tip-off': {
+        field: 'goal',
+        entry: 'investigating a tip-off',
+        roles: ['investigator', 'informant'],
+        profile: 'ordinary',
+        prompt: 'Scry who tipped them off?',
+        lines: ['Is following up on a tip from {other}.', 'Passed a tip to {other}.']
+    },
     'gambling-debt': {
         field: 'goal',
         entry: 'hocking everything to pay a gambling debt',
@@ -596,7 +814,9 @@ export function getHook(hookId: string): Hook | undefined {
 export function hookForCard(card: Card) {
     for (const field of ['challenge', 'goal'] as const) {
         const match = Object.entries(hooks).find(
-            ([, hook]) => hook.field === field && hook.entry === card[field].text
+            ([, hook]) =>
+                hook.field === field &&
+                (hook.entry === card[field].text || hook.aliases?.includes(card[field].text))
         );
         if (match) return { id: match[0], hook: match[1] };
     }

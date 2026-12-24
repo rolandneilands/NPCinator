@@ -325,3 +325,45 @@ test('a second captive in a kidnapped family links to the same kidnapper', async
         collection.links!.filter(link => [link.sourceId, link.counterpartId].includes(kidnapper))
     ).toHaveLength(3);
 });
+
+test('a late lover appears as deceased on the reciprocal card', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'raising their dead lover' }
+    });
+    await page.getByRole('button', { name: 'Scry their late lover?', exact: true }).click();
+    const cards = page.locator('.card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(1).locator('.card-relationship')).toContainText('Is deceased.');
+    await expect(cards.nth(1).locator('.card-relationship a')).toHaveText('Mira Vale');
+    await expect(cards.first().locator('.card-relationship')).toContainText('back from the dead');
+});
+
+test('looking for a suspect at the scene gives a neutral prompt', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'looking for any suspect at a scene' }
+    });
+    await page.getByRole('button', { name: 'Scry a suspect?', exact: true }).click();
+    await expect(page.locator('.card').nth(1).locator('.card-relationship')).toContainText(
+        'someone to question'
+    );
+});
+
+test('plague victims can be revealed independently', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'carting plague victims' }
+    });
+    const sourceCard = page.getByRole('article', { name: 'Mira Vale' });
+    await sourceCard.getByRole('button', { name: 'Scry another plague victim?' }).click();
+    await expect(page.locator('.card')).toHaveCount(2);
+    await sourceCard.getByRole('button', { name: 'Scry a plague victim?' }).click();
+    await expect(page.locator('.card')).toHaveCount(3);
+    const collection = await snapshot(page);
+    expect(collection.links).toHaveLength(2);
+    expect(new Set(collection.links!.map(link => link.incidentId)).size).toBe(1);
+});
