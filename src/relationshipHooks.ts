@@ -82,6 +82,106 @@ const hooks: Record<string, Hook> = {
         lines: ['Has noticed {other} following them.', 'Is following {other} discreetly.'],
         party: 'Mistakes one of you for the person who has been following them.'
     },
+    'secret-affair': {
+        field: 'challenge',
+        entry: 'are having an affair',
+        roles: ['lover', 'lover'],
+        profile: 'ordinary',
+        prompt: 'Scry their secret lover?',
+        lines: [
+            'Is carrying on a secret affair with {other}.',
+            'Is secretly seeing {other} and wants the affair kept quiet.'
+        ]
+    },
+    'love-rival': {
+        field: 'goal',
+        entry: "sabotaging the rival for their lover's affection",
+        roles: ['schemer', 'romantic rival'],
+        profile: 'ordinary',
+        lines: [
+            'Is trying to sabotage {other}, a rival for their lover’s affection.',
+            'Is competing with {other} for the same person’s affection.'
+        ]
+    },
+    'watcher-at-a-distance': {
+        field: 'challenge',
+        entry: 'are being watched discreetly from a distance',
+        roles: ['subject', 'watcher'],
+        profile: 'ordinary',
+        prompt: 'Scry who’s watching them?',
+        lines: [
+            'Is being observed discreetly by {other}.',
+            'Is keeping {other} under discreet observation.'
+        ],
+        party: 'Thinks someone in your party has been keeping an eye on them.'
+    },
+    'shadow-watcher': {
+        field: 'challenge',
+        entry: 'are being watched from the shadows',
+        roles: ['subject', 'hidden watcher'],
+        profile: 'hostile',
+        prompt: 'Scry who’s in the shadows?',
+        lines: [
+            'Is being watched from the shadows by {other}.',
+            'Is watching {other} from the shadows.'
+        ]
+    },
+    'magical-watcher': {
+        field: 'challenge',
+        entry: 'are being scryed on',
+        roles: ['subject', 'spellcaster'],
+        profile: 'hostile',
+        prompt: 'Scry who’s been spying on them?',
+        lines: [
+            'Is being watched through magic by {other}.',
+            'Has been secretly scrying on {other}.'
+        ],
+        patron: [
+            'Is being watched through magic by {other}, an agent of {patron}.',
+            'Has been scrying on {other} on behalf of {patron}.'
+        ]
+    },
+    'burglar-pursuit': {
+        field: 'goal',
+        entry: 'trying to apprehend a burglar',
+        roles: ['pursuer', 'burglar'],
+        profile: 'hostile',
+        lines: [
+            'Is trying to apprehend {other} for a burglary.',
+            'Is keeping a low profile while {other} investigates a burglary.'
+        ],
+        party: 'Believes one of you was the burglar and wants to hear your side of the story.'
+    },
+    'kidnapped-heir': {
+        field: 'challenge',
+        entry: 'are a kidnapped heir',
+        roles: ['heir', 'kidnapper'],
+        profile: 'villain',
+        lines: [
+            'Is an heir being held by {other}.',
+            'Is holding {other}, the heir, to press a claim of their own.'
+        ]
+    },
+    'kidnapped-spouse': {
+        field: 'goal',
+        entry: 'rescuing their kidnapped spouse',
+        roles: ['rescuer', 'kidnapper'],
+        profile: 'villain',
+        lines: [
+            'Is trying to rescue their spouse from {other}.',
+            'Is holding {other}’s spouse and waiting for an answer to their demands.'
+        ]
+    },
+    'kidnap-rescue': {
+        field: 'goal',
+        entry: 'trying to rescue a kidnappee',
+        roles: ['rescuer', 'kidnapper'],
+        profile: 'villain',
+        lines: [
+            'Is trying to rescue a captive held by {other}.',
+            'Is holding a captive and knows {other} is looking for them.'
+        ]
+    },
     'kidnapped-child': {
         field: 'challenge',
         entry: 'are searching for their kidnapped child',
