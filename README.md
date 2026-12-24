@@ -34,7 +34,7 @@ Co-developed by Jacob Neilands and Roland Neilands.
 - Weighted narrative generation based on character
   archetypes.
 - Contextual patron selection.
-- Procedurally generated fantasy names.
+- Procedurally generated fantasy names with optional nicknames and descriptive titles.
 - Independently re-roll individual character attributes.
 - Generate and compare multiple characters.
 - Copy character descriptions to the clipboard.

@@ -53,6 +53,32 @@ to 100 NPCs, the slowest measured Scry and goal re-roll took 34.3 ms and
 48.4 ms respectively, below the 100 ms investigation threshold. Median
 cold-load transfer grew by 3,447 bytes. [Results and raw measurements](../ux/performance-history.md#shared-release-candidate-at-49175ed)
 
+### Shared-release acceptance review — 24 December 2026
+
+- **Scope.** The 2014 NPC generator, sourcebook selection, numbered references
+  and optional name parts are implemented. The [roadmap](../product/roadmap.md#b9--import-and-export)
+  records the decision to defer structured interchange and continue using
+  clipboard text and browser collection recovery.
+- **Verification.** Production served build
+  [`da024ce`](https://github.com/rolandneilands/NPCinator/commit/da024cee7eba85b60b1fc374d38236fee0bb4852).
+  [PR #27 verification](https://github.com/rolandneilands/NPCinator/actions/runs/51543987949)
+  passed after correcting the completeness test for intentionally missing
+  name parts. The iPad Safari and VoiceOver pass and the candidate performance
+  comparison are recorded above. The visual captures above identify the earlier
+  build they represent.
+- **Credits and notices.** The production credits name both contributors,
+  acknowledge Wizards, identify SRD 5.1 and its Creative Commons licence, and
+  credit Character and Marwan Aridi. The five shipped font notice and credit
+  files matched the repository copies. The
+  [attribution inventory](../attribution.md) now includes nicknames and titles.
+  The credits link to the active fork and its attribution inventory. Existing
+  contributor copyright and third-party notices continue to apply.
+- **Recorded exceptions.** VoiceOver links from superscripts to references
+  remain deferred. The Vite service-worker build still emits its existing
+  `inlineDynamicImports` deprecation warning. The performance comparison is
+  a local Chromium measurement. The final tag and its deployment reference
+  remain part of the shared-release step.
+
 ## Historical portfolio candidate verification
 
 - Application version: `0.2.0`

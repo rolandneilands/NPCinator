@@ -58,8 +58,8 @@ export default function FooterDetails() {
                     </p>
                     <p>
                         Built with React and TypeScript. View the{' '}
-                        <a href="https://github.com/Wraith908/personal-website">source code</a> and{' '}
-                        <a href="https://github.com/Wraith908/personal-website/blob/main/docs/attribution.md">
+                        <a href="https://github.com/rolandneilands/NPCinator">source code</a> and{' '}
+                        <a href="https://github.com/rolandneilands/NPCinator/blob/main/docs/attribution.md">
                             content attribution and licensing
                         </a>{' '}
                         on GitHub.
