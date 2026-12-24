@@ -21,7 +21,7 @@ interface RelationshipView {
     after?: string;
     role?: string;
     counterpart?: Card;
-    action?: { label: string; run: () => void };
+    action?: { label: string; run: () => void; showLabel?: boolean };
     unlink?: () => void;
 }
 
@@ -315,12 +315,19 @@ export default function CharCard({
                     {relationship.action && (
                         <button
                             type="button"
-                            className="card-action"
+                            className={
+                                relationship.action.showLabel
+                                    ? 'card-action relationship-scry'
+                                    : 'card-action'
+                            }
                             aria-label={relationship.action.label}
                             title={relationship.action.label}
                             onClick={relationship.action.run}
                             disabled={mutationsDisabled}
                         >
+                            {relationship.action.showLabel && (
+                                <span>{relationship.action.label}</span>
+                            )}
                             <ScryIcon />
                         </button>
                     )}

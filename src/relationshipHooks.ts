@@ -12,6 +12,7 @@ interface Hook {
     roles: [string, string];
     lines: [string, string];
     profile: Profile;
+    prompt?: string;
     party?: string;
     patron?: [string, string];
 }
@@ -43,7 +44,7 @@ const hooks: Record<string, Hook> = {
     spy: {
         field: 'challenge',
         entry: 'are really a spy',
-        roles: ['spy', 'handler'],
+        roles: ['spy', 'spymaster'],
         profile: 'ordinary',
         lines: ['Secretly reports to {other}.', 'Receives covert reports from {other}.'],
         patron: [
@@ -130,6 +131,46 @@ const hooks: Record<string, Hook> = {
             'Was named by {other} as a suspect in the ferry fire.'
         ],
         party: 'Insists they saw one of you leaving the ferry just before the fire.'
+    },
+    'nobles-escort': {
+        field: 'goal',
+        entry: 'hiring mercenaries to escort a local noble',
+        roles: ['recruiter', 'noble'],
+        profile: 'ordinary',
+        lines: [
+            'Is hiring a mercenary escort for {other}.',
+            'Has asked {other} to hire an escort for a journey.'
+        ],
+        party: 'Offers to hire you to escort a local noble.'
+    },
+    'pinned-doll': {
+        field: 'challenge',
+        entry: 'feel every pin pushed into a doll made in their likeness',
+        roles: ['cursed NPC', 'curse-weaver'],
+        profile: 'hostile',
+        prompt: 'Scry whoever is pinning the doll?',
+        lines: [
+            'Feels every pin that {other} pushes into a doll made in their likeness.',
+            'Torments {other} with a doll made in their likeness.'
+        ]
+    },
+    'bridge-toll': {
+        field: 'goal',
+        entry: 'collecting the bridge toll',
+        roles: ['toll collector', 'local grandee'],
+        profile: 'ordinary',
+        prompt: 'Scry who gets the toll?',
+        lines: [
+            'Collects the bridge toll on behalf of {other}.',
+            'Receives the bridge toll from {other}.'
+        ]
+    },
+    'ransom-delivery': {
+        field: 'goal',
+        entry: 'delivering a ransom',
+        roles: ['courier', 'ransom broker'],
+        profile: 'ordinary',
+        lines: ['Is carrying a ransom to {other}.', 'Is expecting {other} to arrive with a ransom.']
     },
     'false-ledger': {
         field: 'goal',

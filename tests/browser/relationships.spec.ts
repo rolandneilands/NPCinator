@@ -46,7 +46,7 @@ test('linked NPCs reflect live names and restore exact cards and links', async (
     const cards = page.locator('.card');
     const debtor = cards.first();
     const creditor = cards.nth(1);
-    await debtor.getByRole('button', { name: 'Scry creditor' }).click();
+    await debtor.getByRole('button', { name: 'Scry their creditor?' }).click();
     await expect(cards).toHaveCount(2);
     await expect(creditor.getByRole('heading')).toBeFocused();
 
@@ -112,7 +112,7 @@ test('party accusations stay on one card', async ({ page }) => {
 
 test('a patron acts through a generated follower with the same patron', async ({ page }) => {
     await start(page, { ...source, relationshipTarget: 'patron' });
-    await page.locator('.card').getByRole('button', { name: 'Scry agent' }).click();
+    await page.locator('.card').getByRole('button', { name: 'Scry Torm’s agent?' }).click();
     const cards = page.locator('.card');
     await expect(cards).toHaveCount(2);
     await expect(cards.first()).toContainText('Owes Torm a debt.');
@@ -125,7 +125,7 @@ test('the durable collection restores a pending linked swap after the tab closes
 }) => {
     await start(page);
     const debtor = page.locator('.card').first();
-    await debtor.getByRole('button', { name: 'Scry creditor' }).click();
+    await debtor.getByRole('button', { name: 'Scry their creditor?' }).click();
     const original = await snapshot(page);
     await debtor.getByRole('button', { name: 'Re-spin linked creditor' }).click();
 
@@ -136,4 +136,16 @@ test('the durable collection restores a pending linked swap after the tab closes
     const restored = await snapshot(reopened);
     expect(restored.cards).toEqual(original.cards);
     expect(restored.links).toEqual(original.links);
+});
+
+test('an unrevealed spy shows a direct prompt to scry their spymaster', async ({ page }) => {
+    await start(page, { ...source, challenge: { text: 'are really a spy' } });
+    const card = page.locator('.card');
+    const prompt = card.getByRole('button', { name: 'Scry their spymaster?', exact: true });
+    await expect(prompt).toHaveText('Scry their spymaster?');
+    await prompt.click();
+    await expect(page.locator('.card')).toHaveCount(2);
+    await expect(
+        page.locator('.card').first().getByRole('button', { name: 'Re-spin linked spymaster' })
+    ).toBeVisible();
 });

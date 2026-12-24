@@ -346,7 +346,7 @@
         {"text":"negotiating a mercenary contract","tags":["commercial","military"]},
         {"text":"looking to hire sturdy mercenaries for defence","tags":["commercial","military"]},
         {"text":"looking to hire mercenaries as an escort","tags":["commercial","military"]},
-        {"text":"looking to hire impressive mercenaries to escort a noble","tags":["commercial","military"]},
+        {"text":"hiring mercenaries to escort a local noble","tags":["commercial","military"]},
         {"text":"looking to hire strong mercenaries for an offensive","tags":["commercial","military"]},
         {"text":"looking to quietly hire mercenaries for a false flag operation","tags":["commercial","criminal","deceptive","manipulative","military","political"]},
         {"text":"looking to hire mercenaries for a siege","tags":["commercial","military"]},

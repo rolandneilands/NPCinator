@@ -300,11 +300,13 @@ export default function Main() {
         const target = card.relationshipTarget;
         if (target === 'party' && offer.hook.party) return { before: offer.hook.party };
 
-        const agent = target === 'patron' && offer.hook.patron;
-        const role = agent ? 'agent' : offer.hook.roles[1];
+        const label =
+            target === 'patron' && offer.hook.patron
+                ? `Scry ${card.patron.text}’s agent?`
+                : (offer.hook.prompt ?? `Scry their ${offer.hook.roles[1]}?`);
         return {
-            before: agent ? `Agent of ${card.patron.text}` : `Relationship: ${role}`,
-            action: { label: `Scry ${role}`, run: () => revealLinkedNpc(card) }
+            before: '',
+            action: { label, run: () => revealLinkedNpc(card), showLabel: true }
         };
     }
 
