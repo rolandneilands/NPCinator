@@ -336,3 +336,8 @@
 .relationship-scry svg {
     flex-shrink: 0;
 }
+
+.card-relationship + .card-relationship {
+    border-top: 0;
+    padding-top: 0;
+}

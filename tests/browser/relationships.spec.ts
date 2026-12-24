@@ -69,7 +69,7 @@ test('linked NPCs reflect live names and restore exact cards and links', async (
     );
 
     const original = await snapshot(page);
-    await creditor.getByRole('button', { name: 'Re-spin linked debtor' }).click();
+    await creditor.getByRole('button', { name: 'Re-spin debtor' }).click();
     await expect(cards).toHaveCount(2);
     await expect(debtor.getByRole('heading')).toBeFocused();
     const swapped = await snapshot(page);
@@ -92,7 +92,7 @@ test('linked NPCs reflect live names and restore exact cards and links', async (
     expect((await snapshot(page)).cards).toEqual(swapped.cards);
     expect((await snapshot(page)).links).toEqual(swapped.links);
 
-    await creditor.getByRole('button', { name: 'Unlink NPCs' }).click();
+    await creditor.getByRole('button', { name: 'Unlink debtor' }).click();
     await expect(cards).toHaveCount(2);
     await expect(creditor.getByRole('heading')).toBeFocused();
     expect((await snapshot(page)).links).toBeUndefined();
@@ -127,7 +127,7 @@ test('the durable collection restores a pending linked swap after the tab closes
     const debtor = page.locator('.card').first();
     await debtor.getByRole('button', { name: 'Scry their creditor?' }).click();
     const original = await snapshot(page);
-    await debtor.getByRole('button', { name: 'Re-spin linked creditor' }).click();
+    await debtor.getByRole('button', { name: 'Re-spin creditor' }).click();
 
     await page.close();
     const reopened = await context.newPage();
@@ -146,6 +146,84 @@ test('an unrevealed spy shows a direct prompt to scry their spymaster', async ({
     await prompt.click();
     await expect(page.locator('.card')).toHaveCount(2);
     await expect(
-        page.locator('.card').first().getByRole('button', { name: 'Re-spin linked spymaster' })
+        page.locator('.card').first().getByRole('button', { name: 'Re-spin spymaster' })
     ).toBeVisible();
+});
+
+test('replacing a kidnapper transfers both links and Revivify restores them', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await start(page, {
+        ...source,
+        challenge: { text: 'are searching for their kidnapped child' }
+    });
+    const parent = page.getByRole('article', { name: 'Mira Vale' });
+    const cards = page.locator('.card');
+    const findCard = (id: number) => cards.filter({ has: page.locator(`#npc-${id}-name`) });
+
+    await expect(cards).toHaveCount(1);
+    await parent.getByRole('button', { name: 'Scry the missing child?' }).click();
+    await expect(cards).toHaveCount(2);
+    await parent.getByRole('button', { name: 'Scry the kidnapper?' }).click();
+    await expect(cards).toHaveCount(3);
+
+    const original = await snapshot(page);
+    const childId = original.links!.find(link => link.edge === 'captive')!.counterpartId;
+    const kidnapperId = original.links!.find(link => !link.edge)!.counterpartId;
+    expect(original.links).toHaveLength(3);
+    expect(original.links!.every(link => link.incidentId === original.links![0].incidentId)).toBe(
+        true
+    );
+    const child = findCard(childId);
+    await expect(child.locator('.card-relationship a')).toHaveCount(2);
+    await expect(findCard(kidnapperId)).toContainText('Is holding');
+    const swap = child.getByRole('button', { name: 'Re-spin kidnapper', exact: true });
+    await expect(swap).toHaveAttribute('title', 'Re-spin kidnapper');
+    await swap.click();
+    await expect(cards).toHaveCount(3);
+    const swapped = await snapshot(page);
+    const replacementId = swapped.links!.find(link => !link.edge)!.counterpartId;
+    expect(replacementId).not.toBe(kidnapperId);
+    expect(
+        swapped.links!.filter(link => [link.sourceId, link.counterpartId].includes(replacementId))
+    ).toHaveLength(2);
+    expect(swapped.deletedCard).toEqual(original.cards.find(card => card.id === kidnapperId));
+
+    await page.reload();
+    await page.getByRole('button', { name: /^Revivify / }).click();
+    expect((await snapshot(page)).cards).toEqual(original.cards);
+    expect((await snapshot(page)).links).toEqual(original.links);
+
+    await findCard(kidnapperId)
+        .getByRole('button', { name: /^Delete NPC/ })
+        .click();
+    await expect(cards).toHaveCount(2);
+    await expect(parent.getByRole('button', { name: 'Scry the kidnapper?' })).toHaveCount(0);
+    expect((await snapshot(page)).links).toHaveLength(1);
+    await page.getByRole('button', { name: /^Revivify / }).click();
+    expect((await snapshot(page)).cards).toEqual(original.cards);
+    expect((await snapshot(page)).links).toHaveLength(3);
+    expect((await snapshot(page)).links).toEqual(expect.arrayContaining(original.links!));
+
+    await child.getByRole('button', { name: 'Unlink kidnapper', exact: true }).click();
+    await expect(cards).toHaveCount(3);
+    await expect(child.locator('.card-relationship a')).toHaveCount(1);
+    await expect(parent.locator('.card-relationship a')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test('a replacement negotiator can still reveal the hostage', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'negotiating a hostage release' }
+    });
+    const cards = page.locator('.card');
+    await cards.first().getByRole('button', { name: 'Scry who’s holding the hostage?' }).click();
+    await cards.nth(1).getByRole('button', { name: 'Re-spin negotiator', exact: true }).click();
+    await expect(cards).toHaveCount(2);
+    await cards.first().getByRole('button', { name: 'Scry the hostage?' }).click();
+    await expect(cards).toHaveCount(3);
+    const collection = await snapshot(page);
+    expect(collection.links).toHaveLength(3);
+    expect(collection.links!.find(link => link.edge === 'custody')).toBeDefined();
 });

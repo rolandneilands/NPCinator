@@ -5,16 +5,27 @@ import { alignmentGroup } from './patronSelection';
 type Target = 'npc' | 'party' | 'patron';
 export type RelationshipTarget = Target;
 type Profile = 'ordinary' | 'hostile' | 'villain' | 'follower';
+type RelationshipLines = [string, string];
+
+interface Captivity {
+    role: string;
+    lines: RelationshipLines;
+}
+
+function captive(role: string, lines: RelationshipLines): Captivity {
+    return { role, lines };
+}
 
 interface Hook {
     field: 'goal' | 'challenge';
     entry: string;
     roles: [string, string];
-    lines: [string, string];
+    lines: RelationshipLines;
+    captivity?: Captivity;
     profile: Profile;
     prompt?: string;
     party?: string;
-    patron?: [string, string];
+    patron?: RelationshipLines;
 }
 
 const hooks: Record<string, Hook> = {
@@ -167,6 +178,11 @@ const hooks: Record<string, Hook> = {
         entry: 'rescuing their kidnapped spouse',
         roles: ['rescuer', 'kidnapper'],
         profile: 'villain',
+        prompt: 'Scry the kidnapper?',
+        captivity: captive('missing spouse', [
+            'Is trying to bring their spouse {other} home.',
+            'Is the spouse {other} is trying to rescue.'
+        ]),
         lines: [
             'Is trying to rescue their spouse from {other}.',
             'Is holding {other}’s spouse and waiting for an answer to their demands.'
@@ -177,6 +193,11 @@ const hooks: Record<string, Hook> = {
         entry: 'trying to rescue a kidnappee',
         roles: ['rescuer', 'kidnapper'],
         profile: 'villain',
+        prompt: 'Scry the kidnapper?',
+        captivity: captive('captive', [
+            'Is trying to rescue {other}.',
+            'Is counting on {other} for rescue.'
+        ]),
         lines: [
             'Is trying to rescue a captive held by {other}.',
             'Is holding a captive and knows {other} is looking for them.'
@@ -187,7 +208,71 @@ const hooks: Record<string, Hook> = {
         entry: 'are searching for their kidnapped child',
         roles: ['parent', 'kidnapper'],
         profile: 'villain',
+        prompt: 'Scry the kidnapper?',
+        captivity: captive('missing child', [
+            'Is searching for their child, {other}.',
+            'Is the child {other} is searching for.'
+        ]),
         lines: ['Is searching for the child taken by {other}.', 'Has taken {other}’s child.']
+    },
+    'crime-witness': {
+        field: 'goal',
+        entry: 'questioning potential witnesses about a crime',
+        roles: ['investigator', 'witness'],
+        profile: 'ordinary',
+        lines: [
+            'Is questioning {other} about what they might have seen.',
+            'Has been asked by {other} to describe what they saw.'
+        ]
+    },
+    'failed-assassin': {
+        field: 'goal',
+        entry: 'chasing a failed assassin',
+        roles: ['pursuer', 'assassin'],
+        profile: 'villain',
+        lines: [
+            'Is tracking {other} after a failed assassination.',
+            'Fled after a failed assassination and is being pursued by {other}.'
+        ]
+    },
+    'double-cross': {
+        field: 'goal',
+        entry: 'planning to double-cross their boss',
+        roles: ['schemer', 'boss'],
+        profile: 'ordinary',
+        lines: [
+            'Is planning to double-cross {other}, their boss.',
+            'Employs {other} and has begun to suspect treachery.'
+        ],
+        patron: [
+            'Plans to betray {patron} by deceiving their agent {other}.',
+            'Acts for {patron} and has begun to suspect that {other} is lying.'
+        ]
+    },
+    'aloof-beloved': {
+        field: 'goal',
+        entry: 'trying to impress their aloof beloved',
+        roles: ['suitor', 'beloved'],
+        profile: 'ordinary',
+        lines: [
+            'Is trying to impress {other}.',
+            'Has been receiving overtures from {other} and remains aloof.'
+        ]
+    },
+    'hostage-negotiation': {
+        field: 'goal',
+        entry: 'negotiating a hostage release',
+        roles: ['negotiator', 'captor'],
+        profile: 'villain',
+        prompt: 'Scry who’s holding the hostage?',
+        captivity: captive('hostage', [
+            'Is negotiating the release of {other}.',
+            'Is depending on {other} to negotiate their release.'
+        ]),
+        lines: [
+            'Is negotiating a hostage release with {other}.',
+            'Is negotiating the terms of a hostage release with {other}.'
+        ]
     },
     'false-treason': {
         field: 'goal',
@@ -285,10 +370,14 @@ const hooks: Record<string, Hook> = {
     }
 };
 
+export type IncidentRole = 'captor' | 'captive';
+
 export interface NpcLink {
     hookId: string;
     sourceId: number;
     counterpartId: number;
+    incidentId?: number;
+    edge?: 'captive' | 'custody';
     patron?: PatronEntry;
 }
 
@@ -345,7 +434,8 @@ const profiles: Record<Profile, ReadonlyArray<readonly [string, number]>> = {
 
 export function linkedCharacterType(link: NpcLink, sourceSide: boolean, random = Math.random) {
     const patronSide = !sourceSide && link.patron;
-    const profile = sourceSide ? 'ordinary' : patronSide ? 'follower' : hooks[link.hookId].profile;
+    const captorRole = link.edge === 'custody' ? sourceSide : !sourceSide && !link.edge;
+    const profile = patronSide ? 'follower' : captorRole ? hooks[link.hookId].profile : 'ordinary';
     const options = profiles[profile].map(([type, weight]) => {
         const alignment = patronSide ? alignmentGroup(patronSide) : 'unknown';
         const favouredFollower =
@@ -370,12 +460,77 @@ export function linkPresentation(link: NpcLink, id: number) {
     const { sourceSide, otherId } = linkSide(link, id);
     const hook = hooks[link.hookId];
     const index = sourceSide ? 0 : 1;
-    const line = (link.patron && hook.patron ? hook.patron : hook.lines)[index];
+    const roles =
+        link.edge === 'custody'
+            ? [hook.roles[1], hook.captivity!.role]
+            : link.edge === 'captive'
+              ? [hook.roles[0], hook.captivity!.role]
+              : hook.roles;
+    const lines =
+        link.edge === 'custody'
+            ? ['Is holding {other} captive.', 'Is being held captive by {other}.']
+            : link.edge === 'captive'
+              ? hook.captivity!.lines
+              : link.patron && hook.patron
+                ? hook.patron
+                : hook.lines;
+    const line = lines[index];
     const [before, after] = line.replace('{patron}', link.patron?.text ?? '').split('{other}');
     return {
         otherId,
         before,
         after,
-        role: link.patron && sourceSide ? 'agent' : hook.roles[1 - index]
+        role: link.patron && sourceSide ? 'agent' : roles[1 - index]
     };
+}
+
+export function linkKey(link: NpcLink): string {
+    return [link.hookId, link.incidentId, link.edge, link.sourceId, link.counterpartId].join(':');
+}
+
+export function incidentSlots(links: NpcLink[], sourceId: number, hookId: string) {
+    const direct = links.filter(
+        link => link.sourceId === sourceId && link.hookId === hookId && link.edge !== 'custody'
+    );
+    const captor = direct.find(link => !link.edge);
+    const captiveLink = direct.find(link => link.edge === 'captive');
+    const id = captor?.incidentId ?? captiveLink?.incidentId ?? captor?.counterpartId;
+    const custody =
+        id === undefined
+            ? undefined
+            : links.find(link => link.incidentId === id && link.edge === 'custody');
+    return { id, captor, captive: captiveLink, custody };
+}
+
+export function addIncidentRole(
+    links: NpcLink[],
+    sourceId: number,
+    hookId: string,
+    role: IncidentRole,
+    id: number
+) {
+    const slots = incidentSlots(links, sourceId, hookId);
+    const incidentId = slots.id ?? id;
+    const direct: NpcLink = {
+        hookId,
+        sourceId,
+        counterpartId: id,
+        incidentId,
+        ...(role === 'captive' ? { edge: 'captive' as const } : {})
+    };
+    const other = role === 'captor' ? slots.captive : slots.captor;
+    const next = links.map(link =>
+        link === slots.captor && link.incidentId === undefined ? { ...link, incidentId } : link
+    );
+    next.push(direct);
+    if (other && !slots.custody) {
+        next.push({
+            hookId,
+            incidentId,
+            edge: 'custody',
+            sourceId: role === 'captor' ? id : other.counterpartId,
+            counterpartId: role === 'captive' ? id : other.counterpartId
+        });
+    }
+    return next;
 }

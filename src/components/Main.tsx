@@ -8,6 +8,7 @@ import { applyAvailableUpdate } from '../pwaUpdates';
 import { usePWAUpdates } from '../hooks/usePWAUpdates';
 
 import CharCard from './Card';
+import type { RelationshipView } from './Card';
 import BrandInitials from './BrandInitials';
 import SourcebookFilter from './SourcebookFilter';
 import { readSourcebooks, rulesOptions, saveSourcebooks } from '../sourcebooks';
@@ -21,15 +22,19 @@ import { characterTypes, generateCharacter, rerollCharacter } from '../character
 
 import ScryIcon from './ScryIcon';
 import {
+    addIncidentRole,
+    getHook,
     hookForCard,
+    incidentSlots,
+    linkKey,
     includesCard,
     linkedCharacterType,
     linkPresentation,
     linkSide,
     rollRelationshipTarget
 } from '../relationshipHooks';
-import type { NpcLink } from '../relationshipHooks';
-import { replaceEndpoint, restoreNpc, undoPosition } from '../models/LinkRecovery';
+import type { IncidentRole, NpcLink } from '../relationshipHooks';
+import { restoreNpc, transferLinks, undoLinks, undoPosition } from '../models/LinkRecovery';
 
 import AppLogo from '../media/AppLogo.png';
 
@@ -168,14 +173,30 @@ export default function Main() {
         finishReveal(cardId);
 
         let replacement = rerollCharacter(current, field, undefined, rules);
-        const previousHook = hookForCard(current);
+        const previousHook = relationshipOffer(current);
         const nextHook = hookForCard(replacement);
-        if (previousHook?.id !== nextHook?.id) {
+        const changedLinkedHook =
+            previousHook &&
+            field === previousHook.hook.field &&
+            current[field].text !== replacement[field].text;
+        const retainsLinkedHook = links.some(
+            link =>
+                link.sourceId === cardId &&
+                link.edge !== 'custody' &&
+                link.hookId === previousHook?.id
+        );
+        if (changedLinkedHook || (!retainsLinkedHook && previousHook?.id !== nextHook?.id)) {
             replacement = rollRelationshipTarget(replacement);
-            const link = links.find(
-                candidate => candidate.sourceId === cardId && candidate.hookId === previousHook?.id
+        }
+        if (changedLinkedHook) {
+            setLinks(previous =>
+                previous.filter(
+                    link =>
+                        link.sourceId !== cardId ||
+                        link.edge === 'custody' ||
+                        link.hookId !== previousHook.id
+                )
             );
-            if (link) removeLink(link);
         }
 
         if (
@@ -205,56 +226,54 @@ export default function Main() {
         );
     }
 
-    function removeLink(link: NpcLink) {
-        setLinks(previous => previous.filter(candidate => candidate !== link));
-        if (npcUndo?.replacedId !== undefined && includesCard(link, npcUndo.replacedId)) {
-            const { link: _link, replacedId: _replacedId, ...position } = npcUndo;
-            setNpcUndo(position);
-        }
+    function relationshipOffer(card: Card) {
+        const link = links.find(
+            candidate => candidate.sourceId === card.id && candidate.edge !== 'custody'
+        );
+        const hook = link && getHook(link.hookId);
+        return link && hook ? { id: link.hookId, hook } : hookForCard(card);
     }
 
-    function revealLinkedNpc(card: Card) {
+    function revealLinkedNpc(card: Card, role: IncidentRole = 'captor') {
         if (conflict || banishing || pwa.applying) return;
 
-        const current = links.find(link => includesCard(link, card.id));
-        const offer = hookForCard(card);
-        const target = card.relationshipTarget ?? 'npc';
-        if (!current && (!offer || target === 'party')) return;
+        const offer = relationshipOffer(card);
+        if (!offer || card.relationshipTarget === 'party') return;
 
-        const side = current && linkSide(current, card.id);
-        const counterpart = side && charList.find(entry => entry.id === side.otherId);
-        const id = nextId.current++;
-        const link: NpcLink = current ?? {
-            hookId: offer!.id,
+        const slots = incidentSlots(links, card.id, offer.id);
+        if (slots[role]) return;
+
+        const knownId =
+            offer.hook.captivity && slots.custody
+                ? role === 'captor'
+                    ? slots.custody.sourceId
+                    : slots.custody.counterpartId
+                : undefined;
+        const known = charList.find(entry => entry.id === knownId);
+        const id = known?.id ?? nextId.current++;
+        const link: NpcLink = {
+            hookId: offer.id,
             sourceId: card.id,
             counterpartId: id,
-            patron: target === 'patron' && offer?.hook.patron ? card.patron : undefined
+            edge: role === 'captive' ? 'captive' : undefined,
+            patron:
+                card.relationshipTarget === 'patron' && offer.hook.patron ? card.patron : undefined
         };
-        const generated = rollRelationshipTarget(
-            generateCharacter(
-                id,
-                linkedCharacterType(link, side ? !side.sourceSide : false),
-                undefined,
-                rules
-            )
+
+        const generated =
+            known ??
+            rollRelationshipTarget(
+                generateCharacter(id, linkedCharacterType(link, false), undefined, rules)
+            );
+
+        if (!known && link.patron) generated.patron = link.patron;
+        setLinks(previous =>
+            offer.hook.captivity
+                ? addIncidentRole(previous, card.id, offer.id, role, id)
+                : [...previous, link]
         );
 
-        if (link.patron) generated.patron = link.patron;
-
-        if (counterpart) {
-            finishReveal(counterpart.id);
-            setDeletedCard(counterpart);
-            setNpcUndo({ ...undoPosition(charList, counterpart.id, link), replacedId: id });
-            setLinks(previous =>
-                previous.map(candidate =>
-                    candidate === current ? replaceEndpoint(link, counterpart.id, id) : candidate
-                )
-            );
-            setCharList(previous =>
-                previous.map(entry => (entry.id === counterpart.id ? generated : entry))
-            );
-        } else {
-            setLinks(previous => [...previous, link]);
+        if (!known) {
             setCharList(previous =>
                 previous.toSpliced(
                     previous.findIndex(entry => entry.id === card.id) + 1,
@@ -262,52 +281,127 @@ export default function Main() {
                     generated
                 )
             );
+            if (motionEnabled) setRevealingIds(previous => [...previous, id]);
+        } else {
+            document.getElementById(`npc-${id}-name`)?.focus();
         }
 
+        if (!known) pendingFocus.current = { heading: id };
+        setAnnouncement(`${cardDisplayName(generated)} linked to ${cardDisplayName(card)}.`);
+    }
+
+    function respinLinkedNpc(link: NpcLink, fromId: number) {
+        if (conflict || banishing || pwa.applying) return;
+        const side = linkSide(link, fromId);
+        const counterpart = charList.find(card => card.id === side.otherId);
+        if (!counterpart) return;
+
+        const id = nextId.current++;
+        const generated = rollRelationshipTarget(
+            generateCharacter(id, linkedCharacterType(link, !side.sourceSide), undefined, rules)
+        );
+        const hook = getHook(link.hookId);
+        if (!side.sourceSide && link.edge !== 'custody' && hook?.captivity) {
+            generated[hook.field] = counterpart[hook.field];
+            generated.relationshipTarget = 'npc';
+        }
+        const inheritedPatron =
+            link.patron ??
+            links.find(candidate => candidate.patron && includesCard(candidate, counterpart.id))
+                ?.patron;
+        if (inheritedPatron) generated.patron = inheritedPatron;
+
+        finishReveal(counterpart.id);
+        setDeletedCard(counterpart);
+        setNpcUndo({ ...undoPosition(charList, counterpart.id), replacedId: id });
+        setLinks(previous => transferLinks(previous, counterpart.id, id));
+        setCharList(previous =>
+            previous.map(card => (card.id === counterpart.id ? generated : card))
+        );
         if (motionEnabled) setRevealingIds(previous => [...previous, id]);
         pendingFocus.current = { heading: id };
         setAnnouncement(
-            `${cardDisplayName(generated)} linked to ${cardDisplayName(card)}.` +
-                (counterpart ? ' The previous NPC can be restored with Revivify.' : '')
+            `${cardDisplayName(generated)} replaced ${cardDisplayName(counterpart)}. The previous NPC can be restored with Revivify.`
         );
     }
 
-    function relationshipFor(card: Card) {
-        const link = links.find(entry => includesCard(entry, card.id));
-
-        if (link) {
+    function relationshipsFor(card: Card): RelationshipView[] {
+        const attached = links.filter(link => includesCard(link, card.id));
+        const views: RelationshipView[] = attached.flatMap(link => {
             const view = linkPresentation(link, card.id);
             const counterpart = charList.find(entry => entry.id === view.otherId);
-            if (!counterpart) return undefined;
-            return {
-                ...view,
-                counterpart,
-                action: {
-                    label: `Re-spin linked ${view.role}`,
-                    run: () => revealLinkedNpc(card)
-                },
-                unlink: () => {
-                    if (conflict || banishing || pwa.applying) return;
-                    pendingFocus.current = { heading: card.id };
-                    removeLink(link);
-                    setAnnouncement('NPCs unlinked. Both cards remain.');
+            if (!counterpart) return [];
+            return [
+                {
+                    ...view,
+                    key: linkKey(link),
+                    counterpart,
+                    action: {
+                        label: `Re-spin ${view.role}`,
+                        run: () => respinLinkedNpc(link, card.id)
+                    },
+                    unlink: () => {
+                        if (conflict || banishing || pwa.applying) return;
+                        pendingFocus.current = { heading: card.id };
+                        setLinks(previous => previous.filter(candidate => candidate !== link));
+                        setAnnouncement('NPCs unlinked. Both cards remain.');
+                    }
                 }
-            };
+            ];
+        });
+
+        const offer = relationshipOffer(card);
+        if (
+            !offer ||
+            (attached.length &&
+                !attached.some(
+                    link =>
+                        link.sourceId === card.id &&
+                        link.edge !== 'custody' &&
+                        link.hookId === offer.id
+                ))
+        )
+            return views;
+
+        const target = card.relationshipTarget;
+        if (target === 'party' && offer.hook.party) {
+            return [...views, { key: 'party', before: offer.hook.party }];
         }
 
-        const offer = hookForCard(card);
-        if (!offer) return undefined;
-        const target = card.relationshipTarget;
-        if (target === 'party' && offer.hook.party) return { before: offer.hook.party };
+        const slots = incidentSlots(links, card.id, offer.id);
+        const saved = undoLinks(npcUndo);
+        const { id: hookId, hook } = offer;
+        function offerRole(role: IncidentRole, label: string) {
+            if (
+                slots[role] ||
+                saved.some(
+                    link =>
+                        link.sourceId === card.id &&
+                        link.hookId === hookId &&
+                        link.edge === (role === 'captive' ? 'captive' : undefined)
+                )
+            )
+                return;
+            const known = hook.captivity && slots.custody;
+            views.push({
+                key: role,
+                before: '',
+                action: {
+                    label: known ? label.replace(/^Scry /, 'Link ') : label,
+                    run: () => revealLinkedNpc(card, role),
+                    showLabel: true
+                }
+            });
+        }
 
         const label =
             target === 'patron' && offer.hook.patron
                 ? `Scry ${card.patron.text}’s agent?`
                 : (offer.hook.prompt ?? `Scry their ${offer.hook.roles[1]}?`);
-        return {
-            before: '',
-            action: { label, run: () => revealLinkedNpc(card), showLabel: true }
-        };
+        offerRole('captor', label);
+
+        if (offer.hook.captivity) offerRole('captive', `Scry the ${offer.hook.captivity.role}?`);
+        return views;
     }
 
     function deleteCharacter(cardId: number) {
@@ -320,9 +414,9 @@ export default function Main() {
         pendingFocus.current = 'undo';
         setRestoredCardId(null);
 
-        const link = links.find(candidate => includesCard(candidate, cardId));
-        if (link) setLinks(previous => previous.filter(candidate => candidate !== link));
-        setNpcUndo(undoPosition(charList, cardId, link));
+        const removedLinks = links.filter(link => includesCard(link, cardId));
+        setLinks(previous => previous.filter(link => !includesCard(link, cardId)));
+        setNpcUndo(undoPosition(charList, cardId, removedLinks));
         setDeletedCard(card);
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
 
@@ -614,7 +708,7 @@ export default function Main() {
                     <CharCard
                         key={card.id}
                         char={card}
-                        relationship={relationshipFor(card)}
+                        relationships={relationshipsFor(card)}
                         justRestored={restoredCardId === card.id}
                         onDeleteBlur={() => setRestoredCardId(null)}
                         mutationsDisabled={Boolean(conflict)}

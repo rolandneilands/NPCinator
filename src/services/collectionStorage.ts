@@ -1,4 +1,5 @@
-import { getHook, includesCard } from '../relationshipHooks';
+import { undoLinks } from '../models/LinkRecovery';
+import { getHook, includesCard, linkKey } from '../relationshipHooks';
 import type { NpcLink } from '../relationshipHooks';
 import type { NpcUndo } from '../models/LinkRecovery';
 import { nameFields } from '../models/Card';
@@ -93,6 +94,11 @@ function isNpcLink(value: unknown): value is NpcLink {
         isId(value.sourceId) &&
         isId(value.counterpartId) &&
         value.sourceId !== value.counterpartId &&
+        (value.incidentId === undefined ||
+            (isId(value.incidentId) && Boolean(getHook(value.hookId)?.captivity))) &&
+        (value.edge === undefined ||
+            ((value.edge === 'captive' || value.edge === 'custody') &&
+                value.incidentId !== undefined)) &&
         (value.patron === undefined ||
             (Boolean(getHook(value.hookId)?.patron) && isPatron(value.patron)))
     );
@@ -105,7 +111,9 @@ function isNpcUndo(value: unknown): value is NpcUndo {
         (value.beforeId === undefined || isId(value.beforeId)) &&
         (value.afterId === undefined || isId(value.afterId)) &&
         (value.link === undefined || isNpcLink(value.link)) &&
-        (value.replacedId === undefined || (isId(value.replacedId) && value.link !== undefined))
+        (value.links === undefined ||
+            (Array.isArray(value.links) && value.links.every(isNpcLink))) &&
+        (value.replacedId === undefined || isId(value.replacedId))
     );
 }
 
@@ -172,12 +180,13 @@ export function decodeCollection(raw: string): Collection | null {
 
         const links = value.links as NpcLink[] | undefined;
         const undo = value.npcUndo as NpcUndo | undefined;
+        const keys = links?.map(linkKey) ?? [];
         const endpoints = links?.flatMap(link => [link.sourceId, link.counterpartId]) ?? [];
         const activeIds = new Set(cards.map(card => card.id));
         if (
-            new Set(endpoints).size !== endpoints.length ||
+            new Set(keys).size !== keys.length ||
             endpoints.some(id => !activeIds.has(id)) ||
-            (undo?.link && (!deletedCard || !includesCard(undo.link, deletedCard.id)))
+            undoLinks(undo).some(link => !deletedCard || !includesCard(link, deletedCard.id))
         ) {
             return null;
         }
