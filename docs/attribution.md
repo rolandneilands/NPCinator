@@ -1,6 +1,6 @@
 # Content provenance and licensing
 
-Reviewed: 6 December 2026.
+Reviewed: 24 December 2026.
 
 ## Original material
 
@@ -74,6 +74,8 @@ section.
 | `race.json`             | Character classifications and published sourcebook references                                       |
 | `class.json`            | Character classifications, subclass combinations and published sourcebook references                |
 | `patron.json`           | Mythological and fictional names, titles, classifications, alignments and pantheons                 |
+| `nicknames.json`        | Original selection of common and fantasy nicknames, with contextual weighting tags                  |
+| `titles.json`           | Original selection of descriptive fantasy epithets, with contextual weighting tags                  |
 | `surnames.json`         | Common names and historical occupations                                                             |
 | `syllables.json`        | Procedural name-generation components                                                               |
 | `characterWeights.json` | Original character archetype weighting configuration                                                |
@@ -111,8 +113,12 @@ content.
 | PWA icons                    | Derived from the NPCinator logo                                                         |
 | Decorative interface effects | Original application implementation                                                     |
 
-Font licence and attribution files
-are retained in `public/fonts/`.
+Font notices are shipped with the application and retained in the repository.
+[Cinzel](../public/fonts/LICENSE-Cinzel.txt) ·
+[IM Fell English](../public/fonts/LICENSE-IMFellEnglish.txt) ·
+[Romantique distribution notice](../public/fonts/LICENSE-Romantique.txt) ·
+[Romantique embedded notice](../public/fonts/LICENSE-Romantique-Embedded.txt) ·
+[Romantique credits](../public/fonts/README-Romantique.txt)
 
 Character released the Romantique Initials typeface in April 2007
 under a declared public domain licence. Marwan Aridi designed the
