@@ -216,6 +216,8 @@ describe('NPC field re-roll controls', () => {
     ] as const;
 
     it.each(fields)('independently re-rolls %s', async (field, label) => {
+        const random = Math.random;
+        vi.spyOn(Math, 'random').mockImplementation(() => Math.max(0.05, random()));
         const interaction = userEvent.setup();
 
         const { container } = render(<Main />);

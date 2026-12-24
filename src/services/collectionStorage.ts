@@ -1,3 +1,6 @@
+import { getHook, includesCard } from '../relationshipHooks';
+import type { NpcLink } from '../relationshipHooks';
+import type { NpcUndo } from '../models/LinkRecovery';
 import { nameFields } from '../models/Card';
 import type { Card } from '../models/Card';
 import type { Collection, StoredCollection } from '../models/Collection';
@@ -82,6 +85,30 @@ function isPatron(value: unknown): boolean {
     );
 }
 
+function isNpcLink(value: unknown): value is NpcLink {
+    return (
+        isRecord(value) &&
+        typeof value.hookId === 'string' &&
+        Boolean(getHook(value.hookId)) &&
+        isId(value.sourceId) &&
+        isId(value.counterpartId) &&
+        value.sourceId !== value.counterpartId &&
+        (value.patron === undefined ||
+            (Boolean(getHook(value.hookId)?.patron) && isPatron(value.patron)))
+    );
+}
+
+function isNpcUndo(value: unknown): value is NpcUndo {
+    return (
+        isRecord(value) &&
+        isId(value.index) &&
+        (value.beforeId === undefined || isId(value.beforeId)) &&
+        (value.afterId === undefined || isId(value.afterId)) &&
+        (value.link === undefined || isNpcLink(value.link)) &&
+        (value.replacedId === undefined || (isId(value.replacedId) && value.link !== undefined))
+    );
+}
+
 function isCard(value: unknown): value is Card {
     return (
         isRecord(value) &&
@@ -91,6 +118,10 @@ function isCard(value: unknown): value is Card {
         isString(value.lastName) &&
         isOptionalString(value.nickname) &&
         isOptionalString(value.title) &&
+        (value.relationshipTarget === undefined ||
+            value.relationshipTarget === 'npc' ||
+            value.relationshipTarget === 'party' ||
+            value.relationshipTarget === 'patron') &&
         nameFields.some(field => String(value[field] ?? '').trim()) &&
         isString(value.genderPres) &&
         isDataEntry(value.race) &&
@@ -114,7 +145,10 @@ export function decodeCollection(raw: string): Collection | null {
             !Array.isArray(value.cards) ||
             !value.cards.every(isCard) ||
             !isId(value.nextId) ||
-            (value.deletedCard !== null && !isCard(value.deletedCard))
+            (value.deletedCard !== null && !isCard(value.deletedCard)) ||
+            (value.links !== undefined &&
+                (!Array.isArray(value.links) || !value.links.every(isNpcLink))) ||
+            (value.npcUndo !== undefined && (!value.deletedCard || !isNpcUndo(value.npcUndo)))
         ) {
             return null;
         }
@@ -136,11 +170,25 @@ export function decodeCollection(raw: string): Collection | null {
             return null;
         }
 
+        const links = value.links as NpcLink[] | undefined;
+        const undo = value.npcUndo as NpcUndo | undefined;
+        const endpoints = links?.flatMap(link => [link.sourceId, link.counterpartId]) ?? [];
+        const activeIds = new Set(cards.map(card => card.id));
+        if (
+            new Set(endpoints).size !== endpoints.length ||
+            endpoints.some(id => !activeIds.has(id)) ||
+            (undo?.link && (!deletedCard || !includesCard(undo.link, deletedCard.id)))
+        ) {
+            return null;
+        }
+
         return {
             charType: value.charType,
             cards,
             deletedCard,
-            nextId
+            nextId,
+            ...(links?.length ? { links } : {}),
+            ...(undo ? { npcUndo: undo } : {})
         };
     } catch {
         return null;

@@ -19,6 +19,18 @@ import { useCollectionSession } from '../hooks/useCollectionSession';
 import CollectionRecoveryNotice from './CollectionRecoveryNotice';
 import { characterTypes, generateCharacter, rerollCharacter } from '../characterGenerator';
 
+import ScryIcon from './ScryIcon';
+import {
+    hookForCard,
+    includesCard,
+    linkedCharacterType,
+    linkPresentation,
+    linkSide,
+    rollRelationshipTarget
+} from '../relationshipHooks';
+import type { NpcLink } from '../relationshipHooks';
+import { replaceEndpoint, restoreNpc, undoPosition } from '../models/LinkRecovery';
+
 import AppLogo from '../media/AppLogo.png';
 
 const encounterPrompts: Record<string, string> = {
@@ -48,6 +60,10 @@ export default function Main() {
         setCharList,
         deletedCard,
         setDeletedCard,
+        links,
+        setLinks,
+        npcUndo,
+        setNpcUndo,
         nextId,
         storageWarning,
         saveCollection,
@@ -91,7 +107,7 @@ export default function Main() {
 
     const undoButtonRef = useRef<HTMLButtonElement>(null);
 
-    const pendingFocus = useRef<'undo' | 'scry' | number | null>(null);
+    const pendingFocus = useRef<'undo' | 'scry' | number | { heading: number } | null>(null);
 
     useEffect(() => {
         const target = pendingFocus.current;
@@ -105,6 +121,8 @@ export default function Main() {
             undoButtonRef.current?.focus();
         } else if (target === 'scry') {
             scryButtonRef.current?.focus();
+        } else if (typeof target === 'object') {
+            document.getElementById(`npc-${target.heading}-name`)?.focus();
         } else {
             const button = document.getElementById(`npc-${target}-delete`);
 
@@ -114,14 +132,16 @@ export default function Main() {
                 scryButtonRef.current?.focus();
             }
         }
-    }, [charList, deletedCard, banishing]);
+    }, [charList, deletedCard, links, banishing]);
 
     function generateNewChar(event: FormEvent) {
         event.preventDefault();
 
         if (conflict || banishing || pwa.applying) return;
 
-        const card = generateCharacter(nextId.current++, charType, undefined, rules);
+        const card = rollRelationshipTarget(
+            generateCharacter(nextId.current++, charType, undefined, rules)
+        );
 
         if (motionEnabled) {
             setRevealingIds(previous => [...previous, card.id]);
@@ -147,7 +167,16 @@ export default function Main() {
 
         finishReveal(cardId);
 
-        const replacement = rerollCharacter(current, field, undefined, rules);
+        let replacement = rerollCharacter(current, field, undefined, rules);
+        const previousHook = hookForCard(current);
+        const nextHook = hookForCard(replacement);
+        if (previousHook?.id !== nextHook?.id) {
+            replacement = rollRelationshipTarget(replacement);
+            const link = links.find(
+                candidate => candidate.sourceId === cardId && candidate.hookId === previousHook?.id
+            );
+            if (link) removeLink(link);
+        }
 
         if (
             selectedBooks &&
@@ -176,10 +205,112 @@ export default function Main() {
         );
     }
 
+    function removeLink(link: NpcLink) {
+        setLinks(previous => previous.filter(candidate => candidate !== link));
+        if (npcUndo?.replacedId !== undefined && includesCard(link, npcUndo.replacedId)) {
+            const { link: _link, replacedId: _replacedId, ...position } = npcUndo;
+            setNpcUndo(position);
+        }
+    }
+
+    function revealLinkedNpc(card: Card) {
+        if (conflict || banishing || pwa.applying) return;
+
+        const current = links.find(link => includesCard(link, card.id));
+        const offer = hookForCard(card);
+        const target = card.relationshipTarget ?? 'npc';
+        if (!current && (!offer || target === 'party')) return;
+
+        const side = current && linkSide(current, card.id);
+        const counterpart = side && charList.find(entry => entry.id === side.otherId);
+        const id = nextId.current++;
+        const link: NpcLink = current ?? {
+            hookId: offer!.id,
+            sourceId: card.id,
+            counterpartId: id,
+            patron: target === 'patron' && offer?.hook.patron ? card.patron : undefined
+        };
+        const generated = rollRelationshipTarget(
+            generateCharacter(
+                id,
+                linkedCharacterType(link, side ? !side.sourceSide : false),
+                undefined,
+                rules
+            )
+        );
+
+        if (link.patron) generated.patron = link.patron;
+
+        if (counterpart) {
+            finishReveal(counterpart.id);
+            setDeletedCard(counterpart);
+            setNpcUndo({ ...undoPosition(charList, counterpart.id, link), replacedId: id });
+            setLinks(previous =>
+                previous.map(candidate =>
+                    candidate === current ? replaceEndpoint(link, counterpart.id, id) : candidate
+                )
+            );
+            setCharList(previous =>
+                previous.map(entry => (entry.id === counterpart.id ? generated : entry))
+            );
+        } else {
+            setLinks(previous => [...previous, link]);
+            setCharList(previous =>
+                previous.toSpliced(
+                    previous.findIndex(entry => entry.id === card.id) + 1,
+                    0,
+                    generated
+                )
+            );
+        }
+
+        if (motionEnabled) setRevealingIds(previous => [...previous, id]);
+        pendingFocus.current = { heading: id };
+        setAnnouncement(
+            `${cardDisplayName(generated)} linked to ${cardDisplayName(card)}.` +
+                (counterpart ? ' The previous NPC can be restored with Revivify.' : '')
+        );
+    }
+
+    function relationshipFor(card: Card) {
+        const link = links.find(entry => includesCard(entry, card.id));
+
+        if (link) {
+            const view = linkPresentation(link, card.id);
+            const counterpart = charList.find(entry => entry.id === view.otherId);
+            if (!counterpart) return undefined;
+            return {
+                ...view,
+                counterpart,
+                action: {
+                    label: `Re-spin linked ${view.role}`,
+                    run: () => revealLinkedNpc(card)
+                },
+                unlink: () => {
+                    if (conflict || banishing || pwa.applying) return;
+                    pendingFocus.current = { heading: card.id };
+                    removeLink(link);
+                    setAnnouncement('NPCs unlinked. Both cards remain.');
+                }
+            };
+        }
+
+        const offer = hookForCard(card);
+        if (!offer) return undefined;
+        const target = card.relationshipTarget;
+        if (target === 'party' && offer.hook.party) return { before: offer.hook.party };
+
+        const agent = target === 'patron' && offer.hook.patron;
+        const role = agent ? 'agent' : offer.hook.roles[1];
+        return {
+            before: agent ? `Agent of ${card.patron.text}` : `Relationship: ${role}`,
+            action: { label: `Scry ${role}`, run: () => revealLinkedNpc(card) }
+        };
+    }
+
     function deleteCharacter(cardId: number) {
         if (conflict) return;
         const card = charList.find(entry => entry.id === cardId);
-
         if (!card) return;
 
         finishReveal(cardId);
@@ -187,25 +318,27 @@ export default function Main() {
         pendingFocus.current = 'undo';
         setRestoredCardId(null);
 
+        const link = links.find(candidate => includesCard(candidate, cardId));
+        if (link) setLinks(previous => previous.filter(candidate => candidate !== link));
+        setNpcUndo(undoPosition(charList, cardId, link));
         setDeletedCard(card);
-
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
 
         setAnnouncement(`${cardDisplayName(card)} deleted. Undo available.`);
     }
 
     function undoDelete() {
-        if (conflict) return;
-        if (!deletedCard) return;
+        if (conflict || !deletedCard) return;
 
-        const restored = deletedCard;
-
-        pendingFocus.current = restored.id;
-        setRestoredCardId(restored.id);
+        const result = restoreNpc(charList, links, deletedCard, npcUndo);
+        if (result.deletedCard) finishReveal(result.deletedCard.id);
+        pendingFocus.current = deletedCard.id;
+        setRestoredCardId(deletedCard.id);
         setAnnouncement('');
-        setCharList(previous => [...previous, restored].sort((a, b) => b.id - a.id));
-
-        setDeletedCard(null);
+        setCharList(result.cards);
+        setLinks(result.links);
+        setDeletedCard(result.deletedCard);
+        setNpcUndo(result.undo);
     }
 
     function dismissUndo() {
@@ -213,6 +346,7 @@ export default function Main() {
         pendingFocus.current = 'scry';
 
         setDeletedCard(null);
+        setNpcUndo(undefined);
 
         setAnnouncement('Undo dismissed.');
     }
@@ -247,6 +381,8 @@ export default function Main() {
 
         setCharList([]);
         setDeletedCard(null);
+        setLinks([]);
+        setNpcUndo(undefined);
         dismissRecoveryNotice();
 
         setAnnouncement('All NPCs banished.');
@@ -358,10 +494,7 @@ export default function Main() {
                             autoFocus
                         >
                             {' '}
-                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
+                            <ScryIcon />
                             <span>Scry</span>
                         </button>
 
@@ -374,8 +507,12 @@ export default function Main() {
                                     onClick={undoDelete}
                                     disabled={Boolean(conflict)}
 
-                                    aria-label={`Revivify ${deletedCard.firstName || cardDisplayName(deletedCard)} — undo deletion of ${cardDisplayName(deletedCard)}`}
-                                    title={`Undo deletion of ${cardDisplayName(deletedCard)}`}
+                                    aria-label={`Revivify ${deletedCard.firstName || cardDisplayName(deletedCard)} — ${npcUndo?.replacedId === undefined ? 'undo deletion of' : 'undo linked NPC swap for'} ${cardDisplayName(deletedCard)}`}
+                                    title={
+                                        npcUndo?.replacedId === undefined
+                                            ? `Undo deletion of ${cardDisplayName(deletedCard)}`
+                                            : `Restore ${cardDisplayName(deletedCard)} and swap out the current NPC`
+                                    }
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                         <path d="M9 14 4 9l5-5" />
@@ -475,6 +612,7 @@ export default function Main() {
                     <CharCard
                         key={card.id}
                         char={card}
+                        relationship={relationshipFor(card)}
                         justRestored={restoredCardId === card.id}
                         onDeleteBlur={() => setRestoredCardId(null)}
                         mutationsDisabled={Boolean(conflict)}

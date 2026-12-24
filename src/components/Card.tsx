@@ -3,6 +3,7 @@ import '../mainstyle.css';
 import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { patronPrefix } from '../patronSelection';
 import ScryReveal from './ScryReveal';
+import ScryIcon from './ScryIcon';
 import type { Card, NameField, RerollField } from '../models/Card';
 
 import {
@@ -15,8 +16,18 @@ import {
 } from '../models/Card';
 import { srdUrl } from '../sourcebooks';
 
+interface RelationshipView {
+    before: string;
+    after?: string;
+    role?: string;
+    counterpart?: Card;
+    action?: { label: string; run: () => void };
+    unlink?: () => void;
+}
+
 interface CardProps {
     char: Card;
+    relationship?: RelationshipView;
     onReroll: (field: RerollField) => void;
     onDelete: () => void;
     justRestored?: boolean;
@@ -76,6 +87,7 @@ function RerollableField({
 
 export default function CharCard({
     char,
+    relationship,
     onReroll,
     onDelete,
     justRestored = false,
@@ -95,9 +107,19 @@ export default function CharCard({
         return () => window.clearTimeout(timeout);
     }, [copyStatus]);
 
+    const counterpart = relationship?.counterpart;
+    const counterpartName = counterpart && cardDisplayName(counterpart);
+    const relationshipText =
+        relationship &&
+        (counterpartName
+            ? `${relationship.before}${counterpartName}${relationship.after ?? ''}`
+            : relationship.action
+              ? undefined
+              : relationship.before);
+
     async function copyCharacter() {
         try {
-            await navigator.clipboard.writeText(cardToText(char));
+            await navigator.clipboard.writeText(cardToText(char, relationshipText));
 
             setCopyStatus('copied');
         } catch {
@@ -174,6 +196,7 @@ export default function CharCard({
                         className="cardName"
                         id={`npc-${char.id}-name`}
                         aria-label={cardDisplayName(char)}
+                        tabIndex={-1}
                     >
                         {nameParts.map(({ field, text }, index) => {
                             const lastSpace = text.lastIndexOf(' ');
@@ -272,6 +295,51 @@ export default function CharCard({
                 {patronPrefix(char.patron, char.charClass.text)}
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
+
+            {relationship && (
+                <p className="card-relationship">
+                    {relationship.before}
+                    {counterpart && (
+                        <a
+                            href={`#npc-${counterpart.id}-name`}
+                            title={`View ${relationship.role}: ${counterpartName}`}
+                            onClick={event => {
+                                event.preventDefault();
+                                document.getElementById(`npc-${counterpart.id}-name`)?.focus();
+                            }}
+                        >
+                            {counterpartName}
+                        </a>
+                    )}
+                    {relationship.after}
+                    {relationship.action && (
+                        <button
+                            type="button"
+                            className="card-action"
+                            aria-label={relationship.action.label}
+                            title={relationship.action.label}
+                            onClick={relationship.action.run}
+                            disabled={mutationsDisabled}
+                        >
+                            <ScryIcon />
+                        </button>
+                    )}
+                    {relationship.unlink && (
+                        <button
+                            type="button"
+                            className="card-action"
+                            aria-label="Unlink NPCs"
+                            title="Unlink NPCs"
+                            onClick={relationship.unlink}
+                            disabled={mutationsDisabled}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m10 8 2-2a4 4 0 0 1 6 6l-2 2m-2 2-2 2a4 4 0 0 1-6-6l2-2M5 4l15 16" />
+                            </svg>
+                        </button>
+                    )}
+                </p>
+            )}
 
             {references.length > 0 && (
                 <p className="cardReferences">
