@@ -1134,7 +1134,13 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
     console.info('Focused element:', await page.evaluate(() => document.activeElement?.outerHTML));
     await expect(firstName).toBeFocused();
 
+    const nickname = page.getByRole('button', { name: 'Re-roll nickname', exact: true });
+    const hasNickname = (await nickname.count()) > 0;
     await page.keyboard.press('Tab');
+    if (hasNickname) {
+        await expect(nickname).toBeFocused();
+        await page.keyboard.press('Tab');
+    }
 
     await expect(
         page.getByRole('button', {
@@ -1144,6 +1150,10 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
     ).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
+    if (hasNickname) {
+        await expect(nickname).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+    }
     await expect(firstName).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');

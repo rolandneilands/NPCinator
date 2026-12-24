@@ -12,6 +12,7 @@ import BrandInitials from './BrandInitials';
 import SourcebookFilter from './SourcebookFilter';
 import { readSourcebooks, rulesOptions, saveSourcebooks } from '../sourcebooks';
 import { useScryMotion } from '../hooks/useScryMotion';
+import { cardDisplayName } from '../models/Card';
 import type { Card, RerollField } from '../models/Card';
 import { recordDiagnostic } from '../services/diagnostics';
 import { useCollectionSession } from '../hooks/useCollectionSession';
@@ -31,6 +32,8 @@ const encounterPrompts: Record<string, string> = {
 const rerollLabels: Record<RerollField, string> = {
     firstName: 'First name',
     lastName: 'Surname',
+    nickname: 'Nickname',
+    title: 'Title',
     genderPres: 'Gender',
     race: 'Ancestry',
     charClass: 'Class',
@@ -129,7 +132,7 @@ export default function Main() {
 
         setCharList(previous => [card, ...previous]);
 
-        setAnnouncement(`${card.charType} generated: ` + `${card.firstName} ${card.lastName}.`);
+        setAnnouncement(`${card.charType} generated: ${cardDisplayName(card)}.`);
         scryButtonRef.current?.focus({
             preventScroll: true
         });
@@ -164,7 +167,7 @@ export default function Main() {
 
         const entry = replacement[field];
 
-        const value = typeof entry === 'string' ? entry : entry.text;
+        const value = typeof entry === 'string' ? entry : entry?.text;
 
         setAnnouncement(`${rerollLabels[field]} re-rolled: ${value}`);
     }
@@ -184,7 +187,7 @@ export default function Main() {
 
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
 
-        setAnnouncement(`${card.firstName} ${card.lastName} deleted. ` + 'Undo available.');
+        setAnnouncement(`${cardDisplayName(card)} deleted. Undo available.`);
     }
 
     function undoDelete() {
@@ -367,8 +370,8 @@ export default function Main() {
                                     onClick={undoDelete}
                                     disabled={Boolean(conflict)}
 
-                                    aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
-                                    title={`Undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${cardDisplayName(deletedCard)}`}
+                                    title={`Undo deletion of ${cardDisplayName(deletedCard)}`}
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                         <path d="M9 14 4 9l5-5" />
@@ -382,7 +385,7 @@ export default function Main() {
                                 <button
                                     type="button"
                                     className="undo-dismiss"
-                                    aria-label={`Dismiss recovery of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    aria-label={`Dismiss recovery of ${cardDisplayName(deletedCard)}`}
                                     onClick={dismissUndo}
                                     disabled={Boolean(conflict)}
                                 >

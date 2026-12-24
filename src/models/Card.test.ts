@@ -45,6 +45,12 @@ describe('NPC clipboard formatting', () => {
         );
     });
 
+    it('includes a nickname and title in the copied heading', () => {
+        const named = { ...character, nickname: 'Cinder', title: 'the Quiet' };
+
+        expect(cardToText(named)).toMatch(/^Aumorf “Cinder” Pascal, the Quiet — Villain/);
+    });
+
     it('includes the current attribute values', () => {
         const updated = {
             ...character,

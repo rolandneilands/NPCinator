@@ -8,6 +8,7 @@ import dataGoal from './data/goal.json';
 import dataSyllables from './data/syllables.json';
 import dataPatron from './data/patron.json';
 import { pickPatron } from './patronSelection';
+import { rollNameDetail } from './nameDetails';
 import { weightedPick, entryWeight } from './weightedPick';
 import { rulesOptions } from './sourcebooks';
 import type { RulesOptions } from './sourcebooks';
@@ -147,7 +148,7 @@ export function generateCharacter(
 ): Card {
     const charClass = randomEntry(rules.classes, random);
 
-    return {
+    const card: Card = {
         id,
         charType,
         firstName: genFirstName(random),
@@ -160,7 +161,16 @@ export function generateCharacter(
         goal: weightedPick(goals, charType, random),
         patron: pickPatron(patrons, charType, charClass.text, undefined, random)
     };
+
+    const hasNickname = random() < 0.08;
+    const hasTitle = random() < 0.04;
+
+    if (hasNickname) card.nickname = rollNameDetail(card, 'nickname', random);
+    if (hasTitle) card.title = rollNameDetail(card, 'title', random);
+
+    return card;
 }
+
 export function rerollCharacter(
     card: Card,
     field: RerollField,
@@ -179,6 +189,10 @@ export function rerollCharacter(
                 ...card,
                 lastName: differentValue(surnames, card.lastName, random)
             };
+
+        case 'nickname':
+        case 'title':
+            return { ...card, [field]: rollNameDetail(card, field, random) };
 
         case 'genderPres':
             return {

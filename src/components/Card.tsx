@@ -5,7 +5,7 @@ import { patronPrefix } from '../patronSelection';
 import ScryReveal from './ScryReveal';
 import type { Card, RerollField } from '../models/Card';
 
-import { cardFootnotes, cardToText } from '../models/Card';
+import { cardDisplayName, cardFootnotes, cardToText } from '../models/Card';
 import { srdUrl } from '../sourcebooks';
 
 interface CardProps {
@@ -124,11 +124,18 @@ export default function CharCard({
                 <h2
                     className="cardName"
                     id={`npc-${char.id}-name`}
-                    aria-label={`${char.firstName} ${char.lastName}`}
+                    aria-label={cardDisplayName(char)}
                 >
                     {' '}
                     {field('firstName', 'first name', char.firstName)}{' '}
+                    {char.nickname && <>{field('nickname', 'nickname', `“${char.nickname}”`)} </>}
                     {field('lastName', 'surname', char.lastName)}
+                    {char.title && (
+                        <>
+                            {', '}
+                            {field('title', 'title', char.title)}
+                        </>
+                    )}
                 </h2>
 
                 <div className="cardToolbar">
@@ -162,7 +169,7 @@ export default function CharCard({
                             id={`npc-${char.id}-delete`}
                             aria-label={
                                 justRestored
-                                    ? `Delete NPC. ${char.firstName} ${char.lastName} restored.`
+                                    ? `Delete NPC. ${cardDisplayName(char)} restored.`
                                     : 'Delete NPC'
                             }
                             title="Delete NPC"

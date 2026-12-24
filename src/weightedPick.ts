@@ -36,20 +36,21 @@ export function entryWeight(entry: DataEntry, charType: string): number {
 export function weightedPick<T extends DataEntry>(
     entries: readonly T[],
     charType: string,
-    random: () => number = Math.random
+    random: () => number = Math.random,
+    contextWeight?: (entry: T) => number
 ): T {
     if (!entries.length) {
         throw new Error('No entries available');
     }
 
-    if (charType === 'Character') {
+    if (charType === 'Character' && !contextWeight) {
         return entries[Math.floor(random() * entries.length)];
     }
 
     const candidates = entries
         .map(entry => ({
             entry,
-            weight: entryWeight(entry, charType)
+            weight: entryWeight(entry, charType) * (contextWeight?.(entry) ?? 1)
         }))
         .filter(candidate => candidate.weight > 0);
 

@@ -110,6 +110,7 @@ a corresponding benefit.
 - Weighted character archetypes.
 - Narrative character profiles.
 - Independent attribute regeneration.
+- Optional nicknames and descriptive titles with separate re-rolls (Story 9).
 - Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
 - Free rules only preset with page links to the 2014 SRD 5.1.
 - Numbered card references and matching markers in clipboard output.
@@ -413,7 +414,7 @@ are not required for the shared release.
 | 6.4e.3c.3d       | Independent multi-tab collections              |
 | 7                | Multiple named collections                     |
 | 8b–8c            | Further naming diversity and cultural profiles |
-| 9                | Nicknames, titles and aliases                  |
+| 9                | Multiple aliases and disguised identities      |
 | 12               | NPC relationship generation                    |
 | 13               | Interconnected group generation                |
 | 15               | Public generation API                          |

@@ -9,6 +9,8 @@ import patron from './patron.json';
 import weights from './characterWeights.json';
 import surnames from './surnames.json';
 import syllables from './syllables.json';
+import nicknames from './nicknames.json';
+import titles from './titles.json';
 
 import type { DataEntry } from '../models/DataEntry';
 
@@ -18,7 +20,9 @@ const datasets: Record<string, DataEntry[]> = {
     background: background.Background as DataEntry[],
     goal: goal.Goal as DataEntry[],
     challenge: challenge.Challenge as DataEntry[],
-    patron: patron.Patron as DataEntry[]
+    patron: patron.Patron as DataEntry[],
+    nicknames: nicknames.Nicknames,
+    titles: titles.Titles
 };
 
 const validTags = new Set(

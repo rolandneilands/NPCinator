@@ -6,6 +6,8 @@ export interface Card {
     charType: string;
     firstName: string;
     lastName: string;
+    nickname?: string;
+    title?: string;
     genderPres: string;
     race: DataEntry;
     charClass: DataEntry;
@@ -18,6 +20,8 @@ export interface Card {
 export type RerollField =
     | 'firstName'
     | 'lastName'
+    | 'nickname'
+    | 'title'
     | 'genderPres'
     | 'race'
     | 'charClass'
@@ -68,12 +72,24 @@ export function cardReferences(card: Card): string {
     return cardFootnotes(card).references.join(', ');
 }
 
+export function cardDisplayName(card: Card): string {
+    const nickname = card.nickname?.trim();
+    const title = card.title?.trim();
+    const name = [card.firstName, nickname && `“${nickname}”`, card.lastName]
+        .filter(Boolean)
+        .join(' ')
+        .trim()
+        .replace(/\s+/g, ' ');
+
+    return title ? `${name}, ${title.replace(/\s+/g, ' ')}` : name;
+}
+
 export function cardToText(card: Card): string {
     const clean = (value: string) => value.trim().replace(/\s+/g, ' ');
 
     const sentence = (value: string) => (/[.!?]$/.test(value) ? value : `${value}.`);
 
-    const name = `${clean(card.firstName)} ${clean(card.lastName)}`;
+    const name = cardDisplayName(card);
 
     const { references, numbersByField } = cardFootnotes(card);
     const mark = (field: (typeof referencedFields)[number], text: string) => {

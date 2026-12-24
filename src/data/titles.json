@@ -1,0 +1,30 @@
+{
+    "Titles": [
+        { "text": "the Ash-Handed", "tags": ["artisan", "arcane"] },
+        { "text": "the Backroad Walker", "tags": ["exploration", "wilderness"] },
+        { "text": "the Bargain-Maker", "tags": ["commercial", "manipulative"] },
+        { "text": "the Bitter", "tags": ["hardship", "revenge"] },
+        { "text": "the Boundary Walker", "tags": ["exploration", "supernatural"] },
+        { "text": "the Bridge-Builder", "tags": ["artisan", "altruistic"] },
+        { "text": "the Candle-Keeper", "tags": ["religious", "duty"] },
+        { "text": "the Cold-Eyed", "tags": ["cruel", "danger"] },
+        { "text": "the Far-Roving", "tags": ["exploration", "freedom"] },
+        { "text": "the First to Stand", "tags": ["courageous", "leadership"] },
+        { "text": "the Flinthearted", "tags": ["cruel", "power"] },
+        { "text": "the Good Listener", "tags": ["knowledge", "compassionate"] },
+        { "text": "the Knot-Tier", "tags": ["artisan", "loyalty"] },
+        { "text": "the Lantern-Bearer", "tags": ["altruistic", "courageous"] },
+        { "text": "the Last to Leave", "tags": ["loyalty", "duty"] },
+        { "text": "the Long-Memoried", "tags": ["knowledge", "revenge"] },
+        { "text": "the Map-Mender", "tags": ["scholarly", "exploration"] },
+        { "text": "the Night-Caller", "tags": ["supernatural", "arcane"] },
+        { "text": "the Oathkeeper", "tags": ["honourable", "duty"] },
+        { "text": "the Patient" },
+        { "text": "the Quiet" },
+        { "text": "the Rooftop Runner", "tags": ["criminal", "freedom"] },
+        { "text": "the Sharp-Tongued", "tags": ["deceptive", "manipulative"] },
+        { "text": "the Spare Hand", "tags": ["servitude", "loyalty"] },
+        { "text": "the Unfaltering", "tags": ["courageous", "survival"] },
+        { "text": "the Weather-Watcher", "tags": ["wilderness", "knowledge"] }
+    ]
+}

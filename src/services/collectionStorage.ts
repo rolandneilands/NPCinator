@@ -88,6 +88,8 @@ function isCard(value: unknown): value is Card {
         isCharacterType(value.charType) &&
         isString(value.firstName) &&
         isString(value.lastName) &&
+        isOptionalString(value.nickname) &&
+        isOptionalString(value.title) &&
         isString(value.genderPres) &&
         isDataEntry(value.race) &&
         isDataEntry(value.charClass) &&
