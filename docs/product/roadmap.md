@@ -110,7 +110,7 @@ a corresponding benefit.
 - Weighted character archetypes.
 - Narrative character profiles.
 - Independent attribute regeneration.
-- Optional nicknames and descriptive titles with separate re-rolls (Story 9).
+- Optional nicknames and descriptive titles, with independent add and re-roll controls for all name parts (Story 9).
 - Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
 - Free rules only preset with page links to the 2014 SRD 5.1.
 - Numbered card references and matching markers in clipboard output.

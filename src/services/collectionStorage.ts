@@ -1,3 +1,4 @@
+import { nameFields } from '../models/Card';
 import type { Card } from '../models/Card';
 import type { Collection, StoredCollection } from '../models/Collection';
 
@@ -90,6 +91,7 @@ function isCard(value: unknown): value is Card {
         isString(value.lastName) &&
         isOptionalString(value.nickname) &&
         isOptionalString(value.title) &&
+        nameFields.some(field => String(value[field] ?? '').trim()) &&
         isString(value.genderPres) &&
         isDataEntry(value.race) &&
         isDataEntry(value.charClass) &&

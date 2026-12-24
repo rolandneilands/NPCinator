@@ -1,11 +1,18 @@
 import '../mainstyle.css';
 
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { patronPrefix } from '../patronSelection';
 import ScryReveal from './ScryReveal';
-import type { Card, RerollField } from '../models/Card';
+import type { Card, NameField, RerollField } from '../models/Card';
 
-import { cardDisplayName, cardFootnotes, cardToText } from '../models/Card';
+import {
+    cardDisplayName,
+    cardFootnotes,
+    cardNameParts,
+    cardToText,
+    nameFieldLabels,
+    nameFields
+} from '../models/Card';
 import { srdUrl } from '../sourcebooks';
 
 interface CardProps {
@@ -98,6 +105,47 @@ export default function CharCard({
         }
     }
 
+    const nameRow = useRef<HTMLDivElement>(null);
+    const nameToFocus = useRef<NameField | null>(null);
+
+    useLayoutEffect(() => {
+        if (!nameToFocus.current) return;
+
+        nameRow.current
+            ?.querySelector<HTMLButtonElement>(`[data-name-roll="${nameToFocus.current}"]`)
+            ?.focus();
+        nameToFocus.current = null;
+    }, [char]);
+
+    const nameParts = cardNameParts(char);
+    const missingNames = nameFields.filter(field => !char[field]?.trim());
+
+    function nameButton(field: NameField, adding = false) {
+        const label = nameFieldLabels[field];
+        const action = adding ? `Add ${label}` : `Re-roll ${label}`;
+        const help = adding
+            ? `Add ${label} by rolling a new one`
+            : nameParts.length === 1
+              ? `Re-roll ${label}`
+              : `Re-roll ${label} (small chance to remove it)`;
+
+        return (
+            <button
+                key={field}
+                type="button"
+                className={adding ? 'reroll-button add-name-button' : 'reroll-button'}
+                data-name-roll={field}
+                aria-label={action}
+                title={help}
+                onClick={event => {
+                    if (document.activeElement === event.currentTarget) nameToFocus.current = field;
+                    onReroll(field);
+                }}
+                disabled={mutationsDisabled}
+            />
+        );
+    }
+
     const { references, numbersByField } = cardFootnotes(char);
 
     function field(key: RerollField, label: string, value: string, punctuation = '') {
@@ -121,22 +169,36 @@ export default function CharCard({
             aria-hidden={banishing || undefined}
         >
             <header className="cardHeader">
-                <h2
-                    className="cardName"
-                    id={`npc-${char.id}-name`}
-                    aria-label={cardDisplayName(char)}
-                >
-                    {' '}
-                    {field('firstName', 'first name', char.firstName)}{' '}
-                    {char.nickname && <>{field('nickname', 'nickname', `“${char.nickname}”`)} </>}
-                    {field('lastName', 'surname', char.lastName)}
-                    {char.title && (
-                        <>
-                            {', '}
-                            {field('title', 'title', char.title)}
-                        </>
+                <div className="card-name-row" ref={nameRow}>
+                    <h2
+                        className="cardName"
+                        id={`npc-${char.id}-name`}
+                        aria-label={cardDisplayName(char)}
+                    >
+                        {nameParts.map(({ field, text }, index) => {
+                            const lastSpace = text.lastIndexOf(' ');
+                            return (
+                                <Fragment key={field}>
+                                    {index > 0 && ' '}
+                                    <span className="rerollable-field">
+                                        <span data-field={field}>
+                                            {text.slice(0, lastSpace + 1)}
+                                            <span className="field-ending">
+                                                {text.slice(lastSpace + 1)}
+                                            </span>
+                                        </span>
+                                        {nameButton(field)}
+                                    </span>
+                                </Fragment>
+                            );
+                        })}
+                    </h2>
+                    {missingNames.length > 0 && (
+                        <div className="add-name-controls" role="group" aria-label="Add name parts">
+                            {missingNames.map(field => nameButton(field, true))}
+                        </div>
                     )}
-                </h2>
+                </div>
 
                 <div className="cardToolbar">
                     <span className="cardType">{char.charType}</span>

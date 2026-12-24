@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        const random = Math.random;
+        // The general regressions use full primary names. Name changes have their own tests.
+        Math.random = () => Math.max(0.05, random());
+    });
+});
+
 test('home page loads correctly', async ({ page }) => {
     await page.goto('/');
 

@@ -217,15 +217,15 @@ describe('First-name generation', () => {
 
 describe('Optional nicknames and titles', () => {
     it.each([
-        [0.08, 0.04, false, false],
-        [0.079, 0.04, true, false],
-        [0.08, 0.039, false, true],
-        [0.079, 0.039, true, true]
+        [0.2, 0.1, false, false],
+        [0.199, 0.1, true, false],
+        [0.2, 0.099, false, true],
+        [0.199, 0.099, true, true]
     ])('uses independent rarity rolls (%s, %s)', (nicknameRoll, titleRoll, nickname, title) => {
         const baseRandom = vi.fn(() => 0.5);
         const base = generateCharacter(1, 'Character', baseRandom);
-        const baseRolls = baseRandom.mock.calls.length - 2;
-        const rolls = [...Array<number>(baseRolls).fill(0.5), nicknameRoll, titleRoll];
+        const baseRolls = baseRandom.mock.calls.length - 4;
+        const rolls = [...Array<number>(baseRolls).fill(0.5), nicknameRoll, titleRoll, 0.5, 0.5];
 
         const card = generateCharacter(1, 'Character', () => rolls.shift() ?? 0.5);
 
@@ -233,6 +233,49 @@ describe('Optional nicknames and titles', () => {
         expect(Boolean(card.title)).toBe(title);
         const { nickname: _nickname, title: _title, ...identity } = card;
         expect(identity).toEqual(base);
+    });
+
+    it.each([
+        [0.01, 0.01, true, true],
+        [0.009, 0.01, false, true],
+        [0.01, 0.009, true, false],
+        [0.009, 0.009, false, true]
+    ])(
+        'preserves a name when the primary omission rolls are %s and %s',
+        (first, last, hasFirst, hasLast) => {
+            const random = vi.fn(() => 0.5);
+            generateCharacter(1, 'Character', random);
+            const rolls = [...Array<number>(random.mock.calls.length - 2).fill(0.5), first, last];
+            const card = generateCharacter(1, 'Character', () => rolls.shift() ?? 0.5);
+
+            expect(Boolean(card.firstName)).toBe(hasFirst);
+            expect(Boolean(card.lastName)).toBe(hasLast);
+        }
+    );
+
+    it.each([
+        ['firstName', 0.01],
+        ['lastName', 0.01],
+        ['nickname', 0.05],
+        ['title', 0.05]
+    ] as const)('clears and restores %s and keeps the last remaining name', (field, threshold) => {
+        const card = generateCharacter(1, 'Character', () => 0.01);
+        expect(card[field]).toBeTruthy();
+        expect(rerollCharacter(card, field, () => threshold)[field]).toBeTruthy();
+
+        const cleared = rerollCharacter(card, field, () => threshold - 0.001);
+        expect(cleared[field]).toBeFalsy();
+        expect(rerollCharacter(cleared, field, () => 0)[field]).toBeTruthy();
+
+        const only = {
+            ...card,
+            firstName: '',
+            lastName: '',
+            nickname: undefined,
+            title: undefined,
+            [field]: card[field]
+        };
+        expect(rerollCharacter(only, field, () => 0)[field]).toBeTruthy();
     });
 
     it('weights a nickname by background, class, and archetype', () => {
@@ -258,7 +301,7 @@ describe('Optional nicknames and titles', () => {
 
     it.each(['nickname', 'title'] as const)('re-rolls only the %s', field => {
         const card = generateCharacter(1, 'Character', () => 0.01);
-        const updated = rerollCharacter(card, field, () => 0.01);
+        const updated = rerollCharacter(card, field, () => 0.05);
 
         expect(updated[field]).toBeTruthy();
         expect(updated[field]).not.toBe(card[field]);

@@ -17,11 +17,18 @@ export interface Card {
     patron: PatronEntry;
 }
 
+export const nameFields = ['firstName', 'nickname', 'lastName', 'title'] as const;
+export type NameField = (typeof nameFields)[number];
+
+export const nameFieldLabels: Record<NameField, string> = {
+    firstName: 'first name',
+    nickname: 'nickname',
+    lastName: 'surname',
+    title: 'title'
+};
+
 export type RerollField =
-    | 'firstName'
-    | 'lastName'
-    | 'nickname'
-    | 'title'
+    | NameField
     | 'genderPres'
     | 'race'
     | 'charClass'
@@ -72,16 +79,27 @@ export function cardReferences(card: Card): string {
     return cardFootnotes(card).references.join(', ');
 }
 
-export function cardDisplayName(card: Card): string {
-    const nickname = card.nickname?.trim();
-    const title = card.title?.trim();
-    const name = [card.firstName, nickname && `“${nickname}”`, card.lastName]
-        .filter(Boolean)
-        .join(' ')
-        .trim()
-        .replace(/\s+/g, ' ');
+export function cardNameParts(card: Pick<Card, NameField>) {
+    const parts = nameFields.flatMap(field => {
+        const value = card[field]?.trim().replace(/\s+/g, ' ');
+        if (!value) return [];
+        return [{ field, text: field === 'nickname' ? `“${value}”` : value }];
+    });
+    const title = parts.at(-1);
+    const beforeTitle = parts.at(-2);
 
-    return title ? `${name}, ${title.replace(/\s+/g, ' ')}` : name;
+    if (title?.field === 'title') {
+        if (beforeTitle) beforeTitle.text += ',';
+        else title.text = title.text[0].toUpperCase() + title.text.slice(1);
+    }
+
+    return parts;
+}
+
+export function cardDisplayName(card: Card): string {
+    return cardNameParts(card)
+        .map(part => part.text)
+        .join(' ');
 }
 
 export function cardToText(card: Card): string {

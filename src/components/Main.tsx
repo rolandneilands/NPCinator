@@ -12,7 +12,7 @@ import BrandInitials from './BrandInitials';
 import SourcebookFilter from './SourcebookFilter';
 import { readSourcebooks, rulesOptions, saveSourcebooks } from '../sourcebooks';
 import { useScryMotion } from '../hooks/useScryMotion';
-import { cardDisplayName } from '../models/Card';
+import { cardDisplayName, nameFieldLabels } from '../models/Card';
 import type { Card, RerollField } from '../models/Card';
 import { recordDiagnostic } from '../services/diagnostics';
 import { useCollectionSession } from '../hooks/useCollectionSession';
@@ -30,10 +30,7 @@ const encounterPrompts: Record<string, string> = {
 };
 
 const rerollLabels: Record<RerollField, string> = {
-    firstName: 'First name',
-    lastName: 'Surname',
-    nickname: 'Nickname',
-    title: 'Title',
+    ...nameFieldLabels,
     genderPres: 'Gender',
     race: 'Ancestry',
     charClass: 'Class',
@@ -169,7 +166,14 @@ export default function Main() {
 
         const value = typeof entry === 'string' ? entry : entry?.text;
 
-        setAnnouncement(`${rerollLabels[field]} re-rolled: ${value}`);
+        const label = rerollLabels[field];
+        const announcementLabel = label[0].toUpperCase() + label.slice(1);
+
+        setAnnouncement(
+            value
+                ? `${announcementLabel} ${current[field] ? 're-rolled' : 'added'}: ${value}`
+                : `${announcementLabel} removed. Now ${cardDisplayName(replacement)}.`
+        );
     }
 
     function deleteCharacter(cardId: number) {
@@ -370,7 +374,7 @@ export default function Main() {
                                     onClick={undoDelete}
                                     disabled={Boolean(conflict)}
 
-                                    aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${cardDisplayName(deletedCard)}`}
+                                    aria-label={`Revivify ${deletedCard.firstName || cardDisplayName(deletedCard)} — undo deletion of ${cardDisplayName(deletedCard)}`}
                                     title={`Undo deletion of ${cardDisplayName(deletedCard)}`}
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -380,7 +384,9 @@ export default function Main() {
                                     <span>Revivify</span>
                                 </button>
 
-                                <span className="undo-name">{deletedCard.firstName}</span>
+                                <span className="undo-name">
+                                    {deletedCard.firstName || cardDisplayName(deletedCard)}
+                                </span>
 
                                 <button
                                     type="button"
@@ -442,8 +448,12 @@ export default function Main() {
                 conflict={conflict}
                 currentCount={charList.length}
                 currentRevivify={deletedCard !== null}
-                currentFirstName={charList[0]?.firstName}
-                currentRevivifyName={deletedCard?.firstName}
+                currentFirstName={
+                    charList[0] && (charList[0].firstName || cardDisplayName(charList[0]))
+                }
+                currentRevivifyName={
+                    deletedCard ? deletedCard.firstName || cardDisplayName(deletedCard) : undefined
+                }
                 onDismiss={dismissRecoveryNotice}
                 onResolve={choice => {
                     setRevealingIds([]);
