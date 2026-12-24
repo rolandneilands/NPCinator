@@ -10,12 +10,13 @@ import type { RerollField } from './models/Card';
 
 import { cardReferences } from './models/Card';
 import { entryWeight } from './weightedPick';
+import { rollNameDetail } from './nameDetails';
 
 afterEach(() => {
     vi.restoreAllMocks();
 });
 
-const fields: RerollField[] = [
+const fields = [
     'firstName',
     'lastName',
     'genderPres',
@@ -25,7 +26,7 @@ const fields: RerollField[] = [
     'goal',
     'challenge',
     'patron'
-];
+] as const satisfies readonly RerollField[];
 
 describe('Character generation', () => {
     it.each(characterTypes)('repeats a full %s with the same random sequence', type => {
@@ -211,5 +212,99 @@ describe('First-name generation', () => {
 
         const name = genFirstName();
         expect(name).toBe('Auqqauqqauqqauqqauwn');
+    });
+});
+
+describe('Optional nicknames and titles', () => {
+    it.each([
+        [0.2, 0.1, false, false],
+        [0.199, 0.1, true, false],
+        [0.2, 0.099, false, true],
+        [0.199, 0.099, true, true]
+    ])('uses independent rarity rolls (%s, %s)', (nicknameRoll, titleRoll, nickname, title) => {
+        const baseRandom = vi.fn(() => 0.5);
+        const base = generateCharacter(1, 'Character', baseRandom);
+        const baseRolls = baseRandom.mock.calls.length - 4;
+        const rolls = [...Array<number>(baseRolls).fill(0.5), nicknameRoll, titleRoll, 0.5, 0.5];
+
+        const card = generateCharacter(1, 'Character', () => rolls.shift() ?? 0.5);
+
+        expect(Boolean(card.nickname)).toBe(nickname);
+        expect(Boolean(card.title)).toBe(title);
+        const { nickname: _nickname, title: _title, ...identity } = card;
+        expect(identity).toEqual(base);
+    });
+
+    it.each([
+        [0.01, 0.01, true, true],
+        [0.009, 0.01, false, true],
+        [0.01, 0.009, true, false],
+        [0.009, 0.009, false, true]
+    ])(
+        'preserves a name when the primary omission rolls are %s and %s',
+        (first, last, hasFirst, hasLast) => {
+            const random = vi.fn(() => 0.5);
+            generateCharacter(1, 'Character', random);
+            const rolls = [...Array<number>(random.mock.calls.length - 2).fill(0.5), first, last];
+            const card = generateCharacter(1, 'Character', () => rolls.shift() ?? 0.5);
+
+            expect(Boolean(card.firstName)).toBe(hasFirst);
+            expect(Boolean(card.lastName)).toBe(hasLast);
+        }
+    );
+
+    it.each([
+        ['firstName', 0.01],
+        ['lastName', 0.01],
+        ['nickname', 0.05],
+        ['title', 0.05]
+    ] as const)('clears and restores %s and keeps the last remaining name', (field, threshold) => {
+        const card = generateCharacter(1, 'Character', () => 0.01);
+        expect(card[field]).toBeTruthy();
+        expect(rerollCharacter(card, field, () => threshold)[field]).toBeTruthy();
+
+        const cleared = rerollCharacter(card, field, () => threshold - 0.001);
+        expect(cleared[field]).toBeFalsy();
+        expect(rerollCharacter(cleared, field, () => 0)[field]).toBeTruthy();
+
+        const only = {
+            ...card,
+            firstName: '',
+            lastName: '',
+            nickname: undefined,
+            title: undefined,
+            [field]: card[field]
+        };
+        expect(rerollCharacter(only, field, () => 0)[field]).toBeTruthy();
+    });
+
+    it('weights a nickname by background, class, and archetype', () => {
+        const base = {
+            ...generateCharacter(1, 'Character', () => 0.5),
+            background: { text: 'a traveller' },
+            charClass: { text: 'Commoner' }
+        };
+        const frequency = (card: typeof base, name: string) =>
+            Array.from({ length: 2000 }, (_, index) =>
+                rollNameDetail(card, 'nickname', () => (index + 0.5) / 2000)
+            ).filter(result => result === name).length;
+        const neutralSpark = frequency(base, 'Spark');
+        const wizard = { ...base, charClass: { text: 'School of Evocation Wizard' } };
+        const scholar = { ...base, background: { text: 'a scholar', tags: ['arcane'] } };
+
+        expect(frequency(wizard, 'Spark')).toBeGreaterThan(neutralSpark);
+        expect(frequency(scholar, 'Spark')).toBeGreaterThan(frequency(wizard, 'Spark'));
+        expect(frequency({ ...base, charType: 'Hero' }, 'Hearth')).toBeGreaterThan(
+            frequency({ ...base, charType: 'Villain' }, 'Hearth')
+        );
+    });
+
+    it.each(['nickname', 'title'] as const)('re-rolls only the %s', field => {
+        const card = generateCharacter(1, 'Character', () => 0.01);
+        const updated = rerollCharacter(card, field, () => 0.05);
+
+        expect(updated[field]).toBeTruthy();
+        expect(updated[field]).not.toBe(card[field]);
+        expect({ ...updated, [field]: card[field] }).toEqual(card);
     });
 });

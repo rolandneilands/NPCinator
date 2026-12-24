@@ -80,7 +80,24 @@
     border-bottom: 1px solid var(--color-border);
 }
 
+.card-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-xs);
+}
+
+.add-name-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+    margin-inline-start: auto;
+}
+
 .card .cardName {
+    flex: 1 1 10rem;
+    min-width: 0;
     margin: 0;
     font-family: var(--font-heading);
     font-size: 1.3rem;
@@ -191,6 +208,15 @@
 
 .reroll-button::before {
     content: '↻';
+}
+
+.add-name-button {
+    width: 34px;
+    font-size: 0.95rem;
+}
+
+.add-name-button::before {
+    content: '+↻';
 }
 
 .reroll-button:hover,

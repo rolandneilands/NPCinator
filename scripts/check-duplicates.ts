@@ -7,7 +7,9 @@ const datasets = {
     challenge: 'Challenge',
     goal: 'Goal',
     patron: 'Patron',
-    surnames: 'Surnames'
+    surnames: 'Surnames',
+    nicknames: 'Nicknames',
+    titles: 'Titles'
 } as const;
 
 function canonicalise(value: unknown): unknown {

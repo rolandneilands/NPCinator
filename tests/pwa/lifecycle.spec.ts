@@ -932,6 +932,10 @@ test('reopening offline restores NPCs and pending Revivify', async ({ page, cont
 });
 
 test('offline collection changes survive reconnection and reload', async ({ page, context }) => {
+    await page.addInitScript(() => {
+        const random = Math.random;
+        Math.random = () => Math.max(0.05, random());
+    });
     await openInitialVersion(page);
 
     await generateNPC(page);

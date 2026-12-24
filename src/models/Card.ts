@@ -6,6 +6,8 @@ export interface Card {
     charType: string;
     firstName: string;
     lastName: string;
+    nickname?: string;
+    title?: string;
     genderPres: string;
     race: DataEntry;
     charClass: DataEntry;
@@ -15,9 +17,18 @@ export interface Card {
     patron: PatronEntry;
 }
 
+export const nameFields = ['firstName', 'nickname', 'lastName', 'title'] as const;
+export type NameField = (typeof nameFields)[number];
+
+export const nameFieldLabels: Record<NameField, string> = {
+    firstName: 'first name',
+    nickname: 'nickname',
+    lastName: 'surname',
+    title: 'title'
+};
+
 export type RerollField =
-    | 'firstName'
-    | 'lastName'
+    | NameField
     | 'genderPres'
     | 'race'
     | 'charClass'
@@ -68,12 +79,35 @@ export function cardReferences(card: Card): string {
     return cardFootnotes(card).references.join(', ');
 }
 
+export function cardNameParts(card: Pick<Card, NameField>) {
+    const parts = nameFields.flatMap(field => {
+        const value = card[field]?.trim().replace(/\s+/g, ' ');
+        if (!value) return [];
+        return [{ field, text: field === 'nickname' ? `“${value}”` : value }];
+    });
+    const title = parts.at(-1);
+    const beforeTitle = parts.at(-2);
+
+    if (title?.field === 'title') {
+        if (beforeTitle) beforeTitle.text += ',';
+        else title.text = title.text[0].toUpperCase() + title.text.slice(1);
+    }
+
+    return parts;
+}
+
+export function cardDisplayName(card: Card): string {
+    return cardNameParts(card)
+        .map(part => part.text)
+        .join(' ');
+}
+
 export function cardToText(card: Card): string {
     const clean = (value: string) => value.trim().replace(/\s+/g, ' ');
 
     const sentence = (value: string) => (/[.!?]$/.test(value) ? value : `${value}.`);
 
-    const name = `${clean(card.firstName)} ${clean(card.lastName)}`;
+    const name = cardDisplayName(card);
 
     const { references, numbersByField } = cardFootnotes(card);
     const mark = (field: (typeof referencedFields)[number], text: string) => {

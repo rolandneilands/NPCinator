@@ -12,6 +12,7 @@ import BrandInitials from './BrandInitials';
 import SourcebookFilter from './SourcebookFilter';
 import { readSourcebooks, rulesOptions, saveSourcebooks } from '../sourcebooks';
 import { useScryMotion } from '../hooks/useScryMotion';
+import { cardDisplayName, nameFieldLabels } from '../models/Card';
 import type { Card, RerollField } from '../models/Card';
 import { recordDiagnostic } from '../services/diagnostics';
 import { useCollectionSession } from '../hooks/useCollectionSession';
@@ -29,8 +30,7 @@ const encounterPrompts: Record<string, string> = {
 };
 
 const rerollLabels: Record<RerollField, string> = {
-    firstName: 'First name',
-    lastName: 'Surname',
+    ...nameFieldLabels,
     genderPres: 'Gender',
     race: 'Ancestry',
     charClass: 'Class',
@@ -129,7 +129,7 @@ export default function Main() {
 
         setCharList(previous => [card, ...previous]);
 
-        setAnnouncement(`${card.charType} generated: ` + `${card.firstName} ${card.lastName}.`);
+        setAnnouncement(`${card.charType} generated: ${cardDisplayName(card)}.`);
         scryButtonRef.current?.focus({
             preventScroll: true
         });
@@ -164,9 +164,16 @@ export default function Main() {
 
         const entry = replacement[field];
 
-        const value = typeof entry === 'string' ? entry : entry.text;
+        const value = typeof entry === 'string' ? entry : entry?.text;
 
-        setAnnouncement(`${rerollLabels[field]} re-rolled: ${value}`);
+        const label = rerollLabels[field];
+        const announcementLabel = label[0].toUpperCase() + label.slice(1);
+
+        setAnnouncement(
+            value
+                ? `${announcementLabel} ${current[field] ? 're-rolled' : 'added'}: ${value}`
+                : `${announcementLabel} removed. Now ${cardDisplayName(replacement)}.`
+        );
     }
 
     function deleteCharacter(cardId: number) {
@@ -184,7 +191,7 @@ export default function Main() {
 
         setCharList(previous => previous.filter(entry => entry.id !== cardId));
 
-        setAnnouncement(`${card.firstName} ${card.lastName} deleted. ` + 'Undo available.');
+        setAnnouncement(`${cardDisplayName(card)} deleted. Undo available.`);
     }
 
     function undoDelete() {
@@ -367,8 +374,8 @@ export default function Main() {
                                     onClick={undoDelete}
                                     disabled={Boolean(conflict)}
 
-                                    aria-label={`Revivify ${deletedCard.firstName} — undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
-                                    title={`Undo deletion of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    aria-label={`Revivify ${deletedCard.firstName || cardDisplayName(deletedCard)} — undo deletion of ${cardDisplayName(deletedCard)}`}
+                                    title={`Undo deletion of ${cardDisplayName(deletedCard)}`}
                                 >
                                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                         <path d="M9 14 4 9l5-5" />
@@ -377,12 +384,14 @@ export default function Main() {
                                     <span>Revivify</span>
                                 </button>
 
-                                <span className="undo-name">{deletedCard.firstName}</span>
+                                <span className="undo-name">
+                                    {deletedCard.firstName || cardDisplayName(deletedCard)}
+                                </span>
 
                                 <button
                                     type="button"
                                     className="undo-dismiss"
-                                    aria-label={`Dismiss recovery of ${deletedCard.firstName} ${deletedCard.lastName}`}
+                                    aria-label={`Dismiss recovery of ${cardDisplayName(deletedCard)}`}
                                     onClick={dismissUndo}
                                     disabled={Boolean(conflict)}
                                 >
@@ -439,8 +448,12 @@ export default function Main() {
                 conflict={conflict}
                 currentCount={charList.length}
                 currentRevivify={deletedCard !== null}
-                currentFirstName={charList[0]?.firstName}
-                currentRevivifyName={deletedCard?.firstName}
+                currentFirstName={
+                    charList[0] && (charList[0].firstName || cardDisplayName(charList[0]))
+                }
+                currentRevivifyName={
+                    deletedCard ? deletedCard.firstName || cardDisplayName(deletedCard) : undefined
+                }
                 onDismiss={dismissRecoveryNotice}
                 onResolve={choice => {
                     setRevealingIds([]);

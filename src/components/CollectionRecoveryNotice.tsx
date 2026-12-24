@@ -1,3 +1,4 @@
+import { cardDisplayName } from '../models/Card';
 import type { CollectionBackup } from '../services/collectionBackup';
 
 interface CollectionRecoveryNoticeProps {
@@ -61,7 +62,13 @@ export default function CollectionRecoveryNotice({
                 </p>
 
                 <p>
-                    {collectionReference(saved.cards[0]?.firstName, saved.deletedCard?.firstName)}
+                    {collectionReference(
+                        saved.cards[0] &&
+                            (saved.cards[0].firstName || cardDisplayName(saved.cards[0])),
+                        saved.deletedCard
+                            ? saved.deletedCard.firstName || cardDisplayName(saved.deletedCard)
+                            : undefined
+                    )}
                 </p>
 
                 <p>Last saved: {new Date(conflict.savedAt).toLocaleString('en-AU')}</p>

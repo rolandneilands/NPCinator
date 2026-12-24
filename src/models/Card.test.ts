@@ -45,6 +45,25 @@ describe('NPC clipboard formatting', () => {
         );
     });
 
+    it('formats cards with either, both, or neither primary name', () => {
+        const title = 'the Quiet';
+
+        expect(cardToText({ ...character, firstName: '', lastName: '', title })).toMatch(
+            /^The Quiet —/
+        );
+        expect(
+            cardToText({ ...character, firstName: '', lastName: '', nickname: 'Cinder', title })
+        ).toMatch(/^“Cinder”, the Quiet —/);
+        expect(cardToText({ ...character, firstName: '', title })).toMatch(/^Pascal, the Quiet —/);
+        expect(cardToText({ ...character, lastName: '', title })).toMatch(/^Aumorf, the Quiet —/);
+    });
+
+    it('includes a nickname and title in the copied heading', () => {
+        const named = { ...character, nickname: 'Cinder', title: 'the Quiet' };
+
+        expect(cardToText(named)).toMatch(/^Aumorf “Cinder” Pascal, the Quiet — Villain/);
+    });
+
     it('includes the current attribute values', () => {
         const updated = {
             ...character,

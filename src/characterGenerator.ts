@@ -1,4 +1,5 @@
-import type { Card, RerollField } from './models/Card';
+import { nameFields } from './models/Card';
+import type { Card, NameField, RerollField } from './models/Card';
 
 import type { DataEntry, PatronEntry } from './models/DataEntry';
 
@@ -8,6 +9,7 @@ import dataGoal from './data/goal.json';
 import dataSyllables from './data/syllables.json';
 import dataPatron from './data/patron.json';
 import { pickPatron } from './patronSelection';
+import { rollNameDetail } from './nameDetails';
 import { weightedPick, entryWeight } from './weightedPick';
 import { rulesOptions } from './sourcebooks';
 import type { RulesOptions } from './sourcebooks';
@@ -147,7 +149,7 @@ export function generateCharacter(
 ): Card {
     const charClass = randomEntry(rules.classes, random);
 
-    return {
+    const card: Card = {
         id,
         charType,
         firstName: genFirstName(random),
@@ -160,7 +162,41 @@ export function generateCharacter(
         goal: weightedPick(goals, charType, random),
         patron: pickPatron(patrons, charType, charClass.text, undefined, random)
     };
+
+    const hasNickname = random() < 0.2;
+    const hasTitle = random() < 0.1;
+    const omitFirstName = random() < 0.01;
+    const omitSurname = random() < 0.01;
+
+    if (hasNickname) card.nickname = rollNameDetail(card, 'nickname', random);
+    if (hasTitle) card.title = rollNameDetail(card, 'title', random);
+
+    if (omitFirstName) card.firstName = '';
+    if (omitSurname && (card.firstName || card.nickname || card.title)) card.lastName = '';
+
+    return card;
 }
+
+function rerollName(card: Card, field: NameField, random: () => number): Card {
+    const primary = field === 'firstName' || field === 'lastName';
+    const canClear =
+        card[field] && nameFields.some(other => other !== field && card[other]?.trim());
+
+    if (canClear && random() < (primary ? 0.01 : 0.05)) {
+        return { ...card, [field]: primary ? '' : undefined };
+    }
+
+    switch (field) {
+        case 'firstName':
+            return { ...card, firstName: differentFirstName(card.firstName, random) };
+        case 'lastName':
+            return { ...card, lastName: differentValue(surnames, card.lastName, random) };
+        case 'nickname':
+        case 'title':
+            return { ...card, [field]: rollNameDetail(card, field, random) };
+    }
+}
+
 export function rerollCharacter(
     card: Card,
     field: RerollField,
@@ -169,16 +205,10 @@ export function rerollCharacter(
 ): Card {
     switch (field) {
         case 'firstName':
-            return {
-                ...card,
-                firstName: differentFirstName(card.firstName, random)
-            };
-
         case 'lastName':
-            return {
-                ...card,
-                lastName: differentValue(surnames, card.lastName, random)
-            };
+        case 'nickname':
+        case 'title':
+            return rerollName(card, field, random);
 
         case 'genderPres':
             return {

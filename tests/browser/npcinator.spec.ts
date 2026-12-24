@@ -1,6 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        const random = Math.random;
+        // The general regressions use full primary names. Name changes have their own tests.
+        Math.random = () => Math.max(0.05, random());
+    });
+});
+
 test('home page loads correctly', async ({ page }) => {
     await page.goto('/');
 
@@ -1134,7 +1142,13 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
     console.info('Focused element:', await page.evaluate(() => document.activeElement?.outerHTML));
     await expect(firstName).toBeFocused();
 
+    const nickname = page.getByRole('button', { name: 'Re-roll nickname', exact: true });
+    const hasNickname = (await nickname.count()) > 0;
     await page.keyboard.press('Tab');
+    if (hasNickname) {
+        await expect(nickname).toBeFocused();
+        await page.keyboard.press('Tab');
+    }
 
     await expect(
         page.getByRole('button', {
@@ -1144,6 +1158,10 @@ test('Tab navigates encounter and character controls', async ({ page }) => {
     ).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
+    if (hasNickname) {
+        await expect(nickname).toBeFocused();
+        await page.keyboard.press('Shift+Tab');
+    }
     await expect(firstName).toBeFocused();
 
     await page.keyboard.press('Shift+Tab');
