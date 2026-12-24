@@ -57,12 +57,22 @@ describe('expanded relationship hooks', () => {
         ['burglar-pursuit', 'burglar'],
         ['kidnapped-heir', 'kidnapper'],
         ['kidnapped-spouse', 'kidnapper'],
+        ['kidnapped-betrothed', 'kidnapper'],
+        ['kidnapped-family', 'kidnapper'],
         ['kidnap-rescue', 'kidnapper'],
         ['hostage-negotiation', 'captor'],
         ['crime-witness', 'witness'],
         ['failed-assassin', 'assassin'],
         ['double-cross', 'boss'],
-        ['aloof-beloved', 'beloved']
+        ['aloof-beloved', 'beloved'],
+        ['gambling-debt', 'creditor'],
+        ['lost-gambling', 'winning gambler'],
+        ['cursed', 'caster'],
+        ['curse-cure', 'curse-weaver'],
+        ['suspected-poisoner', 'suspected poisoner'],
+        ['diversion-partners', 'accomplice'],
+        ['errand-employer', 'employer'],
+        ['cure-for-loved-one', 'loved one']
     ])('links the existing %s entry and renders both sides', (hookId, role) => {
         const hook = getHook(hookId)!;
         const rows = hook.field === 'goal' ? goalData.Goal : challengeData.Challenge;

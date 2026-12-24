@@ -23,6 +23,8 @@ import { characterTypes, generateCharacter, rerollCharacter } from '../character
 import ScryIcon from './ScryIcon';
 import {
     addIncidentRole,
+    directRole,
+    extraRole,
     getHook,
     hookForCard,
     incidentSlots,
@@ -31,6 +33,8 @@ import {
     linkedCharacterType,
     linkPresentation,
     linkSide,
+    presetPatronFor,
+    proposedLink,
     rollRelationshipTarget
 } from '../relationshipHooks';
 import type { IncidentRole, NpcLink } from '../relationshipHooks';
@@ -182,7 +186,7 @@ export default function Main() {
         const retainsLinkedHook = links.some(
             link =>
                 link.sourceId === cardId &&
-                link.edge !== 'custody' &&
+                directRole(link) !== undefined &&
                 link.hookId === previousHook?.id
         );
         if (changedLinkedHook || (!retainsLinkedHook && previousHook?.id !== nextHook?.id)) {
@@ -193,7 +197,7 @@ export default function Main() {
                 previous.filter(
                     link =>
                         link.sourceId !== cardId ||
-                        link.edge === 'custody' ||
+                        directRole(link) === undefined ||
                         link.hookId !== previousHook.id
                 )
             );
@@ -228,37 +232,28 @@ export default function Main() {
 
     function relationshipOffer(card: Card) {
         const link = links.find(
-            candidate => candidate.sourceId === card.id && candidate.edge !== 'custody'
+            candidate => candidate.sourceId === card.id && directRole(candidate) !== undefined
         );
         const hook = link && getHook(link.hookId);
         return link && hook ? { id: link.hookId, hook } : hookForCard(card);
     }
 
-    function revealLinkedNpc(card: Card, role: IncidentRole = 'captor') {
+    function revealLinkedNpc(card: Card, role: IncidentRole = 'primary') {
         if (conflict || banishing || pwa.applying) return;
 
         const offer = relationshipOffer(card);
         if (!offer || card.relationshipTarget === 'party') return;
 
         const slots = incidentSlots(links, card.id, offer.id);
-        if (slots[role]) return;
+        if (slots.direct[role]) return;
 
-        const knownId =
-            offer.hook.captivity && slots.custody
-                ? role === 'captor'
-                    ? slots.custody.sourceId
-                    : slots.custody.counterpartId
-                : undefined;
-        const known = charList.find(entry => entry.id === knownId);
+        const known = charList.find(entry => entry.id === slots.participant(role));
         const id = known?.id ?? nextId.current++;
-        const link: NpcLink = {
-            hookId: offer.id,
-            sourceId: card.id,
-            counterpartId: id,
-            edge: role === 'captive' ? 'captive' : undefined,
-            patron:
-                card.relationshipTarget === 'patron' && offer.hook.patron ? card.patron : undefined
-        };
+        const presetPatron =
+            role === 'primary' && card.relationshipTarget === 'patron' && offer.hook.patron
+                ? card.patron
+                : undefined;
+        const link = proposedLink(offer.id, role, card.id, id, presetPatron);
 
         const generated =
             known ??
@@ -268,8 +263,8 @@ export default function Main() {
 
         if (!known && link.patron) generated.patron = link.patron;
         setLinks(previous =>
-            offer.hook.captivity
-                ? addIncidentRole(previous, card.id, offer.id, role, id)
+            offer.hook.captivity || offer.hook.scene
+                ? addIncidentRole(previous, role, link)
                 : [...previous, link]
         );
 
@@ -301,14 +296,19 @@ export default function Main() {
             generateCharacter(id, linkedCharacterType(link, !side.sourceSide), undefined, rules)
         );
         const hook = getHook(link.hookId);
-        if (!side.sourceSide && link.edge !== 'custody' && hook?.captivity) {
+        if (
+            !side.sourceSide &&
+            directRole(link) !== undefined &&
+            hook &&
+            (hook.captivity || hook.scene)
+        ) {
             generated[hook.field] = counterpart[hook.field];
-            generated.relationshipTarget = 'npc';
+            generated.relationshipTarget = counterpart.relationshipTarget ?? 'npc';
+            if (counterpart.relationshipTarget === 'patron') generated.patron = counterpart.patron;
         }
-        const inheritedPatron =
-            link.patron ??
-            links.find(candidate => candidate.patron && includesCard(candidate, counterpart.id))
-                ?.patron;
+        const inheritedPatron = links
+            .map(candidate => presetPatronFor(candidate, counterpart.id))
+            .find(Boolean);
         if (inheritedPatron) generated.patron = inheritedPatron;
 
         finishReveal(counterpart.id);
@@ -357,7 +357,7 @@ export default function Main() {
                 !attached.some(
                     link =>
                         link.sourceId === card.id &&
-                        link.edge !== 'custody' &&
+                        directRole(link) !== undefined &&
                         link.hookId === offer.id
                 ))
         )
@@ -370,19 +370,19 @@ export default function Main() {
 
         const slots = incidentSlots(links, card.id, offer.id);
         const saved = undoLinks(npcUndo);
-        const { id: hookId, hook } = offer;
+        const { id: hookId } = offer;
         function offerRole(role: IncidentRole, label: string) {
             if (
-                slots[role] ||
+                slots.direct[role] ||
                 saved.some(
                     link =>
                         link.sourceId === card.id &&
                         link.hookId === hookId &&
-                        link.edge === (role === 'captive' ? 'captive' : undefined)
+                        directRole(link) === role
                 )
             )
                 return;
-            const known = hook.captivity && slots.custody;
+            const known = slots.participant(role) !== undefined;
             views.push({
                 key: role,
                 before: '',
@@ -398,9 +398,11 @@ export default function Main() {
             target === 'patron' && offer.hook.patron
                 ? `Scry ${card.patron.text}’s agent?`
                 : (offer.hook.prompt ?? `Scry their ${offer.hook.roles[1]}?`);
-        offerRole('captor', label);
-
-        if (offer.hook.captivity) offerRole('captive', `Scry the ${offer.hook.captivity.role}?`);
+        offerRole('primary', label);
+        for (const role of ['secondary', 'third'] as const) {
+            const extra = extraRole(hookId, role);
+            if (extra) offerRole(role, extra.prompt ?? `Scry the ${extra.role}?`);
+        }
         return views;
     }
 

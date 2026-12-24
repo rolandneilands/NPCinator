@@ -1,5 +1,5 @@
 import { undoLinks } from '../models/LinkRecovery';
-import { getHook, includesCard, linkKey } from '../relationshipHooks';
+import { getHook, includesCard, linkKey, validIncidentEdge } from '../relationshipHooks';
 import type { NpcLink } from '../relationshipHooks';
 import type { NpcUndo } from '../models/LinkRecovery';
 import { nameFields } from '../models/Card';
@@ -87,20 +87,18 @@ function isPatron(value: unknown): boolean {
 }
 
 function isNpcLink(value: unknown): value is NpcLink {
+    if (!isRecord(value) || typeof value.hookId !== 'string') return false;
+    const hook = getHook(value.hookId);
     return (
-        isRecord(value) &&
-        typeof value.hookId === 'string' &&
-        Boolean(getHook(value.hookId)) &&
+        Boolean(hook) &&
         isId(value.sourceId) &&
         isId(value.counterpartId) &&
         value.sourceId !== value.counterpartId &&
         (value.incidentId === undefined ||
-            (isId(value.incidentId) && Boolean(getHook(value.hookId)?.captivity))) &&
-        (value.edge === undefined ||
-            ((value.edge === 'captive' || value.edge === 'custody') &&
-                value.incidentId !== undefined)) &&
-        (value.patron === undefined ||
-            (Boolean(getHook(value.hookId)?.patron) && isPatron(value.patron)))
+            (isId(value.incidentId) && Boolean(hook?.captivity || hook?.scene))) &&
+        validIncidentEdge(value.hookId, value.edge) &&
+        (value.edge === undefined || value.incidentId !== undefined) &&
+        (value.patron === undefined || (Boolean(hook?.patron) && isPatron(value.patron)))
     );
 }
 

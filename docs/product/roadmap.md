@@ -113,7 +113,7 @@ a corresponding benefit.
 - Independent attribute regeneration.
 - Optional nicknames and descriptive titles, with independent add and re-roll controls for all name parts (Story 9).
 - Curated Goal and Challenge relationships with party hooks, patron agents and reversible linked NPC pairs (Story 12).
-- Multi-link kidnapping and hostage incidents with independently revealed roles and reversible swaps (first slice of Story 13).
+- Multi-link incidents with independently revealed roles and reversible swaps, including kidnapping, hostage, witness, assassination, betrayal and romance hooks (first slice of Story 13).
 - Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
 - Free rules only preset with page links to the 2014 SRD 5.1.
 - Numbered card references and matching markers in clipboard output.

@@ -227,3 +227,101 @@ test('a replacement negotiator can still reveal the hostage', async ({ page }) =
     expect(collection.links).toHaveLength(3);
     expect(collection.links!.find(link => link.edge === 'custody')).toBeDefined();
 });
+
+const sharedScenes = [
+    {
+        goal: "sabotaging the rival for their lover's affection",
+        prompts: ['Scry their romantic rival?', 'Scry the beloved?'],
+        hookId: 'love-rival'
+    },
+    {
+        goal: 'chasing a failed assassin',
+        prompts: ['Scry their assassin?', 'Scry the intended target?'],
+        hookId: 'failed-assassin'
+    },
+    {
+        goal: 'planning to double-cross their boss',
+        prompts: ['Scry their boss?', 'Scry the accomplice?'],
+        hookId: 'double-cross'
+    },
+    {
+        goal: 'creating a diversion while their partners make the real move',
+        prompts: ['Scry their accomplice?', 'Scry the lookout?'],
+        hookId: 'diversion-partners'
+    }
+];
+
+for (const { goal, prompts, hookId } of sharedScenes) {
+    test(`${hookId} reveals independent roles with reciprocal links`, async ({ page }) => {
+        await start(page, { ...source, challenge: { text: 'are tired' }, goal: { text: goal } });
+        const cards = page.locator('.card');
+        const anchor = page.getByRole('article', { name: 'Mira Vale' });
+        // Reveal the secondary role first to verify that the order doesn't matter.
+        await anchor.getByRole('button', { name: prompts[1], exact: true }).click();
+        await expect(cards).toHaveCount(2);
+        await anchor.getByRole('button', { name: prompts[0], exact: true }).click();
+        await expect(cards).toHaveCount(3);
+        const collection = await snapshot(page);
+        expect(collection.links).toHaveLength(3);
+        expect(collection.links!.every(link => link.hookId === hookId)).toBe(true);
+        expect(new Set(collection.links!.map(link => link.incidentId)).size).toBe(1);
+        for (const card of await cards.all()) {
+            await expect(card.locator('.card-relationship a')).toHaveCount(2);
+        }
+    });
+}
+
+test('two witnesses and a suspect share a case without settling guilt', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'questioning potential witnesses about a crime' }
+    });
+    const investigator = page.getByRole('article', { name: 'Mira Vale' });
+    const cards = page.locator('.card');
+    for (const prompt of ['Scry another witness?', 'Scry a witness?', 'Scry the suspect?']) {
+        await investigator.getByRole('button', { name: prompt, exact: true }).click();
+    }
+    await expect(cards).toHaveCount(4);
+    const original = await snapshot(page);
+    expect(original.links).toHaveLength(5);
+    expect(new Set(original.links!.map(link => link.incidentId)).size).toBe(1);
+    const suspectId = original.links!.find(link => link.edge === 'secondary')!.counterpartId;
+    const suspect = cards.filter({ has: page.locator(`#npc-${suspectId}-name`) });
+    await expect(suspect.locator('.card-relationship a')).toHaveCount(3);
+    await expect(suspect).toContainText('who is unsure of the identification');
+    await investigator.getByRole('button', { name: 'Re-spin suspect', exact: true }).click();
+    const changed = await snapshot(page);
+    const newSuspect = changed.links!.find(link => link.edge === 'secondary')!.counterpartId;
+    expect(newSuspect).not.toBe(suspectId);
+    expect(
+        changed.links!.filter(link => [link.sourceId, link.counterpartId].includes(newSuspect))
+    ).toHaveLength(3);
+    await page.reload();
+    await page.getByRole('button', { name: /^Revivify / }).click();
+    expect((await snapshot(page)).links).toEqual(original.links);
+    expect((await snapshot(page)).cards).toEqual(original.cards);
+});
+
+test('a second captive in a kidnapped family links to the same kidnapper', async ({ page }) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'rescuing their kidnapped family' }
+    });
+    const parent = page.getByRole('article', { name: 'Mira Vale' });
+    for (const prompt of [
+        'Scry another family member?',
+        'Scry a family member?',
+        'Scry the kidnapper?'
+    ]) {
+        await parent.getByRole('button', { name: prompt, exact: true }).click();
+    }
+    const collection = await snapshot(page);
+    const kidnapper = collection.links!.find(link => !link.edge)!.counterpartId;
+    const otherCaptive = collection.links!.find(link => link.edge === 'third-connection');
+    expect(otherCaptive?.counterpartId).toBe(kidnapper);
+    expect(
+        collection.links!.filter(link => [link.sourceId, link.counterpartId].includes(kidnapper))
+    ).toHaveLength(3);
+});

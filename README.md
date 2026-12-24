@@ -37,7 +37,7 @@ Co-developed by Jacob Neilands and Roland Neilands.
 - Procedurally generated fantasy names with optional nicknames and descriptive titles.
 - Independently re-roll individual character attributes.
 - Generate and compare multiple characters.
-- Scry linked NPCs from eligible Goal or Challenge hooks, with party and patron-agent variants. Reveal the captive and captor independently in kidnapping and hostage hooks.
+- Scry linked NPCs from eligible Goal or Challenge hooks, with party and patron-agent variants. Reveal captives, captors, witnesses and other participants independently in shared incidents.
 - Copy character descriptions to the clipboard.
 - Delete characters and recover the most recent
   deletion using Revivify.
