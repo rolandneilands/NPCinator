@@ -1,5 +1,25 @@
 # NPCinator shared-release evidence
 
+## Published shared release — 24 December 2026
+
+- Release: [NPCinator v0.2.0 — Shared release](https://github.com/rolandneilands/NPCinator/releases/tag/v0.2.0).
+- Tagged source: [`fcf91df49b1aa508e13860971218b28637187bc2`](https://github.com/rolandneilands/NPCinator/commit/fcf91df49b1aa508e13860971218b28637187bc2).
+- Deployment: [npcinator.com](https://npcinator.com/) served build `fcf91df` from the [published Netlify deploy](https://app.netlify.com/projects/npcinator/deploys/6b2cdbb8794c2967611e4f56) when the tag was verified. The tag points to the merge of the [acceptance and credits PR](https://github.com/rolandneilands/NPCinator/pull/28).
+- Verification: [Build and Chromium](https://github.com/rolandneilands/NPCinator/actions/runs/51547415029/job/159310872918) and the Netlify Deploy Preview passed for the acceptance PR. A local production build of the tagged source passed 347 unit tests and found zero dataset duplicates. The iPad Safari and VoiceOver check and the performance comparison used the revisions recorded below.
+- Build and verification commands: see the [development workflow](../../AGENTS.md) and [README](../../README.md). The [case study](case-study.md) preserves the engineering and delivery history.
+
+### Tagged release captures
+
+The following captures were produced from a local build of the tagged source
+using the seeded Chromium capture script. All three viewports showed three
+cards and reported no horizontal overflow. Physical iPad checks are recorded
+separately below.
+
+- [Mobile portrait, 390 × 844](screenshots/v0-2-0-fcf91df/mobile-portrait-cards.webp)
+- [Tablet landscape, 1366 × 1024](screenshots/v0-2-0-fcf91df/tablet-landscape-cards.webp)
+- [Desktop, 1440 × 900](screenshots/v0-2-0-fcf91df/desktop-cards.webp)
+- [Capture metadata](screenshots/v0-2-0-fcf91df/metrics.json)
+
 ## Fork release baseline — 23 December 2026
 
 - Application version: `0.2.0`
@@ -43,7 +63,6 @@ the merge of [PR #25](https://github.com/rolandneilands/NPCinator/pull/25).
   copied text.
 
 VoiceOver links from superscripts to references remain deferred.
-The final shared-release tag remains pending.
 
 ### Shared-release candidate performance
 
@@ -76,8 +95,7 @@ cold-load transfer grew by 3,447 bytes. [Results and raw measurements](../ux/per
 - **Recorded exceptions.** VoiceOver links from superscripts to references
   remain deferred. The Vite service-worker build still emits its existing
   `inlineDynamicImports` deprecation warning. The performance comparison is
-  a local Chromium measurement. The final tag and its deployment reference
-  remain part of the shared-release step.
+  a local Chromium measurement. The published tag and deployment are recorded above.
 
 ## Historical portfolio candidate verification
 

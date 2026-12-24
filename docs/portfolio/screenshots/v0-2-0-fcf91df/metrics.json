@@ -1,0 +1,47 @@
+{
+    "label": "v0-2-0-fcf91df",
+    "capturedAt": "2026-12-24T09:08:23.829Z",
+    "version": "0.2.0",
+    "commit": "fcf91df49b1aa508e13860971218b28637187bc2",
+    "dirty": false,
+    "browser": "Chromium 158.0.8127.0",
+    "node": "v24.24.0",
+    "seed": 604,
+    "full": false,
+    "screenshots": 3,
+    "viewports": [
+        {
+            "viewport": "mobile-portrait",
+            "width": 390,
+            "height": 844,
+            "viewportWidth": 390,
+            "documentWidth": 390,
+            "cardCount": 3,
+            "headerHeight": 397,
+            "displayedBuild": "v0.2.0 · Build fcf91df · 24 Dec 2026",
+            "horizontalOverflow": false
+        },
+        {
+            "viewport": "tablet-landscape",
+            "width": 1366,
+            "height": 1024,
+            "viewportWidth": 1366,
+            "documentWidth": 1366,
+            "cardCount": 3,
+            "headerHeight": 451,
+            "displayedBuild": "v0.2.0 · Build fcf91df · 24 Dec 2026",
+            "horizontalOverflow": false
+        },
+        {
+            "viewport": "desktop",
+            "width": 1440,
+            "height": 900,
+            "viewportWidth": 1440,
+            "documentWidth": 1440,
+            "cardCount": 3,
+            "headerHeight": 451,
+            "displayedBuild": "v0.2.0 · Build fcf91df · 24 Dec 2026",
+            "horizontalOverflow": false
+        }
+    ]
+}
