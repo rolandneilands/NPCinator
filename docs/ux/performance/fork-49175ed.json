@@ -1,0 +1,349 @@
+{
+    "measuredAt": "2026-12-24T08:14:03.020Z",
+    "version": "0.2.0",
+    "commit": "49175ed4f804cf710eab5ccd36e0cabf26c6367c",
+    "dirty": false,
+    "environment": {
+        "browser": "Chromium 158.0.8127.0",
+        "node": "v24.24.0",
+        "platform": "linux",
+        "architecture": "x64",
+        "logicalCpus": 9,
+        "cpu": "AMD EPYC 9V45 96-Core Processor",
+        "memoryBytes": 10451402752,
+        "viewport": "1440x900",
+        "reducedMotion": true,
+        "serviceWorkers": "blocked",
+        "seed": 604,
+        "sampleCount": 5
+    },
+    "assets": {
+        "files": [
+            {
+                "path": "dist/AppLogo.png",
+                "type": ".png",
+                "bytes": 1711,
+                "gzipBytes": 1734,
+                "brotliBytes": 1715
+            },
+            {
+                "path": "dist/Icons/icon-192.png",
+                "type": ".png",
+                "bytes": 3516,
+                "gzipBytes": 3533,
+                "brotliBytes": 3502
+            },
+            {
+                "path": "dist/Icons/icon-512.png",
+                "type": ".png",
+                "bytes": 15193,
+                "gzipBytes": 14895,
+                "brotliBytes": 14865
+            },
+            {
+                "path": "dist/Icons/icon-maskable-512.png",
+                "type": ".png",
+                "bytes": 12182,
+                "gzipBytes": 11934,
+                "brotliBytes": 11902
+            },
+            {
+                "path": "dist/assets/AppLogo-DFaEf4pe.png",
+                "type": ".png",
+                "bytes": 20870,
+                "gzipBytes": 20886,
+                "brotliBytes": 20816
+            },
+            {
+                "path": "dist/assets/index-Cd4tZIrm.css",
+                "type": ".css",
+                "bytes": 22737,
+                "gzipBytes": 4994,
+                "brotliBytes": 4368
+            },
+            {
+                "path": "dist/assets/index-DLsXuMhd.js",
+                "type": ".js",
+                "bytes": 354993,
+                "gzipBytes": 96194,
+                "brotliBytes": 82020
+            },
+            {
+                "path": "dist/fonts/Cinzel.woff2",
+                "type": ".woff2",
+                "bytes": 47960,
+                "gzipBytes": 47993,
+                "brotliBytes": 47964
+            },
+            {
+                "path": "dist/fonts/IMFellEnglish-Italic.woff2",
+                "type": ".woff2",
+                "bytes": 97084,
+                "gzipBytes": 97094,
+                "brotliBytes": 97089
+            },
+            {
+                "path": "dist/fonts/IMFellEnglish.woff2",
+                "type": ".woff2",
+                "bytes": 93412,
+                "gzipBytes": 93440,
+                "brotliBytes": 93417
+            },
+            {
+                "path": "dist/fonts/LICENSE-Cinzel.txt",
+                "type": ".txt",
+                "bytes": 4383,
+                "gzipBytes": 1973,
+                "brotliBytes": 1420
+            },
+            {
+                "path": "dist/fonts/LICENSE-IMFellEnglish.txt",
+                "type": ".txt",
+                "bytes": 4359,
+                "gzipBytes": 1959,
+                "brotliBytes": 1406
+            },
+            {
+                "path": "dist/fonts/LICENSE-Romantique-Embedded.txt",
+                "type": ".txt",
+                "bytes": 459,
+                "gzipBytes": 275,
+                "brotliBytes": 210
+            },
+            {
+                "path": "dist/fonts/LICENSE-Romantique.txt",
+                "type": ".txt",
+                "bytes": 85,
+                "gzipBytes": 100,
+                "brotliBytes": 61
+            },
+            {
+                "path": "dist/fonts/README-Romantique.txt",
+                "type": ".txt",
+                "bytes": 379,
+                "gzipBytes": 256,
+                "brotliBytes": 174
+            },
+            {
+                "path": "dist/fonts/RomantiqueInitials.woff2",
+                "type": ".woff2",
+                "bytes": 29804,
+                "gzipBytes": 29832,
+                "brotliBytes": 29807
+            },
+            {
+                "path": "dist/index.html",
+                "type": ".html",
+                "bytes": 1451,
+                "gzipBytes": 642,
+                "brotliBytes": 462
+            },
+            {
+                "path": "dist/manifest.json",
+                "type": ".json",
+                "bytes": 670,
+                "gzipBytes": 280,
+                "brotliBytes": 227
+            },
+            {
+                "path": "dist/robots.txt",
+                "type": ".txt",
+                "bytes": 67,
+                "gzipBytes": 78,
+                "brotliBytes": 55
+            },
+            {
+                "path": "dist/sw.js",
+                "type": ".js",
+                "bytes": 16912,
+                "gzipBytes": 5848,
+                "brotliBytes": 5253
+            }
+        ],
+        "totals": {
+            ".png": {
+                "files": 5,
+                "bytes": 53472,
+                "gzipBytes": 52982,
+                "brotliBytes": 52800
+            },
+            ".css": {
+                "files": 1,
+                "bytes": 22737,
+                "gzipBytes": 4994,
+                "brotliBytes": 4368
+            },
+            ".js": {
+                "files": 2,
+                "bytes": 371905,
+                "gzipBytes": 102042,
+                "brotliBytes": 87273
+            },
+            ".woff2": {
+                "files": 4,
+                "bytes": 268260,
+                "gzipBytes": 268359,
+                "brotliBytes": 268277
+            },
+            ".txt": {
+                "files": 6,
+                "bytes": 9732,
+                "gzipBytes": 4641,
+                "brotliBytes": 3326
+            },
+            ".html": {
+                "files": 1,
+                "bytes": 1451,
+                "gzipBytes": 642,
+                "brotliBytes": 462
+            },
+            ".json": {
+                "files": 1,
+                "bytes": 670,
+                "gzipBytes": 280,
+                "brotliBytes": 227
+            }
+        }
+    },
+    "loading": {
+        "samples": [
+            {
+                "domReadyMs": 41.60000000009313,
+                "loadMs": 42.40000000002328,
+                "firstContentfulPaintMs": 116,
+                "resourceTransferBytes": 298706,
+                "fontReadyObservedMs": 137.5
+            },
+            {
+                "domReadyMs": 39,
+                "loadMs": 39,
+                "firstContentfulPaintMs": 100,
+                "resourceTransferBytes": 298706,
+                "fontReadyObservedMs": 104.69999999995343
+            },
+            {
+                "domReadyMs": 48.09999999997672,
+                "loadMs": 48.09999999997672,
+                "firstContentfulPaintMs": 100,
+                "resourceTransferBytes": 298706,
+                "fontReadyObservedMs": 126
+            },
+            {
+                "domReadyMs": 40.199999999953434,
+                "loadMs": 40.39999999990687,
+                "firstContentfulPaintMs": 120,
+                "resourceTransferBytes": 298706,
+                "fontReadyObservedMs": 142.69999999995343
+            },
+            {
+                "domReadyMs": 43,
+                "loadMs": 43.10000000009313,
+                "firstContentfulPaintMs": 100,
+                "resourceTransferBytes": 298706,
+                "fontReadyObservedMs": 105.30000000004657
+            }
+        ],
+        "summary": {
+            "domReadyMs": {
+                "min": 39,
+                "median": 41.6,
+                "max": 48.1,
+                "samples": [41.6, 39, 48.1, 40.2, 43]
+            },
+            "loadMs": {
+                "min": 39,
+                "median": 42.4,
+                "max": 48.1,
+                "samples": [42.4, 39, 48.1, 40.4, 43.1]
+            },
+            "firstContentfulPaintMs": {
+                "min": 100,
+                "median": 100,
+                "max": 120,
+                "samples": [116, 100, 100, 120, 100]
+            },
+            "resourceTransferBytes": {
+                "min": 298706,
+                "median": 298706,
+                "max": 298706,
+                "samples": [298706, 298706, 298706, 298706, 298706]
+            },
+            "fontReadyObservedMs": {
+                "min": 104.7,
+                "median": 126,
+                "max": 142.7,
+                "samples": [137.5, 104.7, 126, 142.7, 105.3]
+            }
+        }
+    },
+    "collection": [
+        {
+            "collectionSize": 1,
+            "generationMs": {
+                "min": 12.6,
+                "median": 31.6,
+                "max": 32.1,
+                "samples": [12.6, 31.5, 31.7, 31.6, 32.1]
+            },
+            "rerollMs": {
+                "min": 31.2,
+                "median": 31.9,
+                "max": 31.9,
+                "samples": [31.9, 31.2, 31.9, 31.9, 31.8]
+            },
+            "domElements": 164,
+            "heapBytes": 4456640
+        },
+        {
+            "collectionSize": 10,
+            "generationMs": {
+                "min": 31.6,
+                "median": 32,
+                "max": 32,
+                "samples": [31.6, 31.8, 32, 32, 32]
+            },
+            "rerollMs": {
+                "min": 23,
+                "median": 31.8,
+                "max": 32.2,
+                "samples": [31.8, 23, 32.2, 31.9, 31.1]
+            },
+            "domElements": 748,
+            "heapBytes": 7175528
+        },
+        {
+            "collectionSize": 50,
+            "generationMs": {
+                "min": 19,
+                "median": 30.1,
+                "max": 33.5,
+                "samples": [19, 33.5, 30.4, 30.1, 30.1]
+            },
+            "rerollMs": {
+                "min": 27.3,
+                "median": 28.8,
+                "max": 48.4,
+                "samples": [28.8, 48.4, 32.6, 27.3, 27.7]
+            },
+            "domElements": 3339,
+            "heapBytes": 8833504
+        },
+        {
+            "collectionSize": 100,
+            "generationMs": {
+                "min": 29.7,
+                "median": 32.5,
+                "max": 34.3,
+                "samples": [30, 29.7, 32.6, 32.5, 34.3]
+            },
+            "rerollMs": {
+                "min": 15.8,
+                "median": 19.7,
+                "max": 27.9,
+                "samples": [16.4, 27.9, 15.8, 19.7, 23.6]
+            },
+            "domElements": 6563,
+            "heapBytes": 25300692
+        }
+    ]
+}
