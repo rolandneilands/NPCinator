@@ -81,6 +81,9 @@ section.
 | `characterWeights.json` | Original character archetype weighting configuration                                                |
 | `monsters.json`         | Empty dataset placeholder                                                                           |
 
+The relationship templates add original wording, roles and archetype weights
+to selected Goal and Challenge entries.
+
 Published terminology and fictional
 references remain subject to applicable
 third-party rights.

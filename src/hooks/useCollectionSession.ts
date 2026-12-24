@@ -2,6 +2,8 @@ import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 
 import type { Card } from '../models/Card';
 import type { Collection } from '../models/Collection';
+import type { NpcUndo } from '../models/LinkRecovery';
+import type { NpcLink } from '../relationshipHooks';
 
 import { readLocalBackup, writeLocalBackup, backupsMatch } from '../services/collectionBackup';
 
@@ -24,6 +26,8 @@ export function useCollectionSession() {
 
     const [deletedCard, setDeletedCard] = useState<Card | null>(initial.collection.deletedCard);
 
+    const [links, setLinks] = useState<NpcLink[]>(initial.collection.links ?? []);
+    const [npcUndo, setNpcUndo] = useState<NpcUndo | undefined>(initial.collection.npcUndo);
     const nextId = useRef(initial.collection.nextId);
 
     const expectedBackup = useRef<CollectionBackup | null>(initial.backup.backup);
@@ -83,7 +87,9 @@ export function useCollectionSession() {
             charType,
             cards: charList,
             deletedCard,
-            nextId: nextId.current
+            nextId: nextId.current,
+            ...(links.length ? { links } : {}),
+            ...(npcUndo ? { npcUndo } : {})
         };
 
         let backupSaved = false;
@@ -170,7 +176,7 @@ export function useCollectionSession() {
         if (conflictDetected) return 'conflict';
 
         return sessionSaved || backupSaved ? 'saved' : 'unsaved';
-    }, [charType, charList, deletedCard, conflict, initial]);
+    }, [charType, charList, deletedCard, links, npcUndo, conflict, initial]);
 
     useLayoutEffect(() => {
         saveCollection();
@@ -203,7 +209,9 @@ export function useCollectionSession() {
             charType,
             cards: charList,
             deletedCard,
-            nextId: nextId.current
+            nextId: nextId.current,
+            ...(links.length ? { links } : {}),
+            ...(npcUndo ? { npcUndo } : {})
         };
 
         if (choice === 'saved' && latest.status !== 'restored') {
@@ -273,6 +281,8 @@ export function useCollectionSession() {
         setCharType(collection.charType);
         setCharList(collection.cards);
         setDeletedCard(collection.deletedCard);
+        setLinks(collection.links ?? []);
+        setNpcUndo(collection.npcUndo);
 
         nextId.current = collection.nextId;
 
@@ -328,6 +338,10 @@ export function useCollectionSession() {
         setCharList,
         deletedCard,
         setDeletedCard,
+        links,
+        setLinks,
+        npcUndo,
+        setNpcUndo,
         nextId,
         storageAvailable,
         storageWarning,

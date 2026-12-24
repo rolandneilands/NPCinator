@@ -304,3 +304,35 @@
         color: ButtonText;
     }
 }
+
+.card-relationship {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-xs);
+}
+
+.card-relationship a {
+    color: var(--color-secondary);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.card-relationship .card-action {
+    vertical-align: middle;
+    margin-inline-start: var(--space-xs);
+}
+
+.card-relationship .relationship-scry {
+    gap: var(--space-xs);
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: var(--touch-target);
+    margin-inline-start: 0;
+    justify-content: flex-start;
+    font: inherit;
+    text-align: start;
+}
+
+.relationship-scry svg {
+    flex-shrink: 0;
+}

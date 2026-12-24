@@ -1064,7 +1064,8 @@ test('offline banishment survives session loss and application upgrade', async (
     try {
         await expectNetworkState(page, false);
 
-        const before = JSON.parse((await collectionSnapshot(page))!);
+        const { npcUndo, links: _links, ...before } = JSON.parse((await collectionSnapshot(page))!);
+        expect(npcUndo).toBeDefined();
 
         page.once('dialog', dialog => dialog.accept());
 

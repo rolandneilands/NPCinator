@@ -112,6 +112,7 @@ a corresponding benefit.
 - Narrative character profiles.
 - Independent attribute regeneration.
 - Optional nicknames and descriptive titles, with independent add and re-roll controls for all name parts (Story 9).
+- Curated Goal and Challenge relationships with party hooks, patron agents and reversible linked NPC pairs (Story 12).
 - Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
 - Free rules only preset with page links to the 2014 SRD 5.1.
 - Numbered card references and matching markers in clipboard output.
@@ -418,8 +419,7 @@ are not required for the shared release.
 | 7                | Multiple named collections                     |
 | 8b–8c            | Further naming diversity and cultural profiles |
 | 9                | Multiple aliases and disguised identities      |
-| 12               | NPC relationship generation                    |
-| 13               | Interconnected group generation                |
+| 13               | Shared situations for linked NPC groups        |
 | 15               | Public generation API                          |
 | 16               | External application integration               |
 | 17               | Attribute locking                              |

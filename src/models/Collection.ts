@@ -1,10 +1,14 @@
 import type { Card } from './Card';
+import type { NpcUndo } from './LinkRecovery';
+import type { NpcLink } from '../relationshipHooks';
 
 export interface Collection {
     charType: string;
     cards: Card[];
     deletedCard: Card | null;
     nextId: number;
+    links?: NpcLink[];
+    npcUndo?: NpcUndo;
 }
 
 export interface StoredCollection extends Collection {

@@ -1,4 +1,5 @@
 import type { DataEntry, PatronEntry } from './DataEntry';
+import type { RelationshipTarget } from '../relationshipHooks';
 import { patronPrefix } from '../patronSelection';
 
 export interface Card {
@@ -8,6 +9,7 @@ export interface Card {
     lastName: string;
     nickname?: string;
     title?: string;
+    relationshipTarget?: RelationshipTarget;
     genderPres: string;
     race: DataEntry;
     charClass: DataEntry;
@@ -102,7 +104,7 @@ export function cardDisplayName(card: Card): string {
         .join(' ');
 }
 
-export function cardToText(card: Card): string {
+export function cardToText(card: Card, relationship?: string): string {
     const clean = (value: string) => value.trim().replace(/\s+/g, ' ');
 
     const sentence = (value: string) => (/[.!?]$/.test(value) ? value : `${value}.`);
@@ -135,6 +137,7 @@ export function cardToText(card: Card): string {
         `${name} — ${card.charType}`,
         identity,
         narrative,
+        relationship,
         notes.length ? `References: ${notes.join(', ')}` : ''
     ]
         .filter(Boolean)
