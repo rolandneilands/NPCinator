@@ -210,3 +210,39 @@ grew by 48.34 KiB and the local cold-load transfer by 17,659 bytes.
 The historical browser and runner differ, so treat the timing and heap figures
 as a new comparison baseline. These measurements do not establish iPad
 performance, field Core Web Vitals, or retained memory.
+
+## Shared-release candidate at 49175ed
+
+Measured on 24 December 2026. The candidate
+[`49175ed`](https://github.com/rolandneilands/NPCinator/commit/49175ed4f804cf710eab5ccd36e0cabf26c6367c)
+adds the iPad acceptance record to the application source tested on production
+at `a527aa2`. The earlier fork baseline `77c7a1a` was rebuilt and measured
+immediately before the candidate on the same Linux x64 runner, using
+Chromium 158.0.8127.0 and Node 24.24.0.
+
+The existing harness used seed 604, five samples, a 1440 × 900 viewport,
+reduced motion and blocked service workers. For this archive-based run,
+the harness used the verified Git revisions and an explicit Chromium
+executable. The measurement logic was identical for both revisions.
+[Baseline rerun raw results](performance/fork-77c7a1a-repeat.json) ·
+[Candidate raw results](performance/fork-49175ed.json)
+
+| Metric                                  | Baseline rerun |  Candidate |
+| --------------------------------------- | -------------: | ---------: |
+| Production assets, raw                  |     696.68 KiB | 711.16 KiB |
+| Production assets, gzip estimate        |     420.40 KiB | 423.77 KiB |
+| Production assets, Brotli estimate      |     404.34 KiB | 406.97 KiB |
+| Cold-load resource transfer             |      295,259 B |  298,706 B |
+| Cold-load First Contentful Paint median |         108 ms |     100 ms |
+| Cold-load First Contentful Paint range  |      92–136 ms | 100–120 ms |
+| Slowest Scry sample                     |        32.9 ms |    34.3 ms |
+| Slowest goal re-roll sample             |        32.0 ms |    48.4 ms |
+| DOM elements with 100 NPCs              |          6,142 |      6,563 |
+
+Cold-load transfer rose by 3,447 bytes (1.2%). First-paint ranges overlapped.
+The slowest goal re-roll was at 50 NPCs, and all measured interactions stayed
+below the 100 ms investigation threshold. At 100 NPCs, candidate median
+Scry and goal re-roll were 32.5 ms and 19.7 ms respectively. The DOM had
+421 more elements at that size. These local synthetic results cover Scry and
+goal re-roll responsiveness. Physical iPad acceptance is recorded separately,
+and field Core Web Vitals require field data.

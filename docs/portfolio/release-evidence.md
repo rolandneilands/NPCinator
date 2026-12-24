@@ -45,6 +45,14 @@ the merge of [PR #25](https://github.com/rolandneilands/NPCinator/pull/25).
 VoiceOver links from superscripts to references remain deferred.
 The final shared-release tag remains pending.
 
+### Shared-release candidate performance
+
+The candidate at `49175ed` was measured alongside a rerun of the earlier
+fork baseline on the same runner. Median first paint was 100 ms. With up
+to 100 NPCs, the slowest measured Scry and goal re-roll took 34.3 ms and
+48.4 ms respectively, below the 100 ms investigation threshold. Median
+cold-load transfer grew by 3,447 bytes. [Results and raw measurements](../ux/performance-history.md#shared-release-candidate-at-49175ed)
+
 ## Historical portfolio candidate verification
 
 - Application version: `0.2.0`
