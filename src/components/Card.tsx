@@ -16,7 +16,8 @@ import {
 } from '../models/Card';
 import { srdUrl } from '../sourcebooks';
 
-interface RelationshipView {
+export interface RelationshipView {
+    key: string;
     before: string;
     after?: string;
     role?: string;
@@ -27,7 +28,7 @@ interface RelationshipView {
 
 interface CardProps {
     char: Card;
-    relationship?: RelationshipView;
+    relationships?: RelationshipView[];
     onReroll: (field: RerollField) => void;
     onDelete: () => void;
     justRestored?: boolean;
@@ -87,7 +88,7 @@ function RerollableField({
 
 export default function CharCard({
     char,
-    relationship,
+    relationships = [],
     onReroll,
     onDelete,
     justRestored = false,
@@ -107,15 +108,15 @@ export default function CharCard({
         return () => window.clearTimeout(timeout);
     }, [copyStatus]);
 
-    const counterpart = relationship?.counterpart;
-    const counterpartName = counterpart && cardDisplayName(counterpart);
-    const relationshipText =
-        relationship &&
-        (counterpartName
-            ? `${relationship.before}${counterpartName}${relationship.after ?? ''}`
-            : relationship.action
-              ? undefined
-              : relationship.before);
+    const relationshipText = relationships
+        .map(relationship => {
+            if (relationship.counterpart) {
+                return `${relationship.before}${cardDisplayName(relationship.counterpart)}${relationship.after ?? ''}`;
+            }
+            return relationship.action ? '' : relationship.before;
+        })
+        .filter(Boolean)
+        .join('\n');
 
     async function copyCharacter() {
         try {
@@ -296,57 +297,61 @@ export default function CharCard({
                 {field('patron', 'patron', char.patron.text, '.')}
             </p>
 
-            {relationship && (
-                <p className="card-relationship">
-                    {relationship.before}
-                    {counterpart && (
-                        <a
-                            href={`#npc-${counterpart.id}-name`}
-                            title={`View ${relationship.role}: ${counterpartName}`}
-                            onClick={event => {
-                                event.preventDefault();
-                                document.getElementById(`npc-${counterpart.id}-name`)?.focus();
-                            }}
-                        >
-                            {counterpartName}
-                        </a>
-                    )}
-                    {relationship.after}
-                    {relationship.action && (
-                        <button
-                            type="button"
-                            className={
-                                relationship.action.showLabel
-                                    ? 'card-action relationship-scry'
-                                    : 'card-action'
-                            }
-                            aria-label={relationship.action.label}
-                            title={relationship.action.label}
-                            onClick={relationship.action.run}
-                            disabled={mutationsDisabled}
-                        >
-                            {relationship.action.showLabel && (
-                                <span>{relationship.action.label}</span>
-                            )}
-                            <ScryIcon />
-                        </button>
-                    )}
-                    {relationship.unlink && (
-                        <button
-                            type="button"
-                            className="card-action"
-                            aria-label="Unlink NPCs"
-                            title="Unlink NPCs"
-                            onClick={relationship.unlink}
-                            disabled={mutationsDisabled}
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="m10 8 2-2a4 4 0 0 1 6 6l-2 2m-2 2-2 2a4 4 0 0 1-6-6l2-2M5 4l15 16" />
-                            </svg>
-                        </button>
-                    )}
-                </p>
-            )}
+            {relationships.map(relationship => {
+                const counterpart = relationship.counterpart;
+                const counterpartName = counterpart && cardDisplayName(counterpart);
+                return (
+                    <p className="card-relationship" key={relationship.key}>
+                        {relationship.before}
+                        {counterpart && (
+                            <a
+                                href={`#npc-${counterpart.id}-name`}
+                                title={`View ${relationship.role}: ${counterpartName}`}
+                                onClick={event => {
+                                    event.preventDefault();
+                                    document.getElementById(`npc-${counterpart.id}-name`)?.focus();
+                                }}
+                            >
+                                {counterpartName}
+                            </a>
+                        )}
+                        {relationship.after}
+                        {relationship.action && (
+                            <button
+                                type="button"
+                                className={
+                                    relationship.action.showLabel
+                                        ? 'card-action relationship-scry'
+                                        : 'card-action'
+                                }
+                                aria-label={relationship.action.label}
+                                title={relationship.action.label}
+                                onClick={relationship.action.run}
+                                disabled={mutationsDisabled}
+                            >
+                                {relationship.action.showLabel && (
+                                    <span>{relationship.action.label}</span>
+                                )}
+                                <ScryIcon />
+                            </button>
+                        )}
+                        {relationship.unlink && (
+                            <button
+                                type="button"
+                                className="card-action"
+                                aria-label={`Unlink ${relationship.role}`}
+                                title={`Unlink ${relationship.role}`}
+                                onClick={relationship.unlink}
+                                disabled={mutationsDisabled}
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m10 8 2-2a4 4 0 0 1 6 6l-2 2m-2 2-2 2a4 4 0 0 1-6-6l2-2M5 4l15 16" />
+                                </svg>
+                            </button>
+                        )}
+                    </p>
+                );
+            })}
 
             {references.length > 0 && (
                 <p className="cardReferences">

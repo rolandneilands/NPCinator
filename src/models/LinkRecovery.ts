@@ -7,16 +7,21 @@ export interface NpcUndo {
     beforeId?: number;
     afterId?: number;
     link?: NpcLink;
+    links?: NpcLink[];
     replacedId?: number;
 }
 
-export function undoPosition(cards: Card[], id: number, link?: NpcLink): NpcUndo {
+export function undoLinks(undo?: NpcUndo): NpcLink[] {
+    return undo?.links ?? (undo?.link ? [undo.link] : []);
+}
+
+export function undoPosition(cards: Card[], id: number, links: NpcLink[] = []): NpcUndo {
     const index = cards.findIndex(card => card.id === id);
     return {
         index,
         beforeId: cards[index - 1]?.id,
         afterId: cards[index + 1]?.id,
-        link
+        ...(links.length ? { links } : {})
     };
 }
 
@@ -24,6 +29,12 @@ export function replaceEndpoint(link: NpcLink, oldId: number, newId: number): Np
     return link.sourceId === oldId
         ? { ...link, sourceId: newId }
         : { ...link, counterpartId: newId };
+}
+
+export function transferLinks(links: NpcLink[], oldId: number, newId: number): NpcLink[] {
+    return links.map(link =>
+        includesCard(link, oldId) ? replaceEndpoint(link, oldId, newId) : link
+    );
 }
 
 function restorePosition(cards: Card[], restored: Card, undo?: NpcUndo): Card[] {
@@ -39,30 +50,24 @@ function restorePosition(cards: Card[], restored: Card, undo?: NpcUndo): Card[] 
 }
 
 export function restoreNpc(cards: Card[], links: NpcLink[], restored: Card, undo?: NpcUndo) {
-    const previousLink = undo?.link;
-    const otherId = previousLink && linkSide(previousLink, restored.id).otherId;
-    const otherExists = cards.some(card => card.id === otherId);
-    const currentLink =
-        otherId !== undefined ? links.find(link => includesCard(link, otherId)) : undefined;
-    const swapped =
-        currentLink && undo?.replacedId !== undefined && includesCard(currentLink, undo.replacedId)
-            ? cards.find(card => card.id === undo.replacedId)
-            : undefined;
+    const swapped = cards.find(card => card.id === undo?.replacedId);
+    if (swapped) {
+        return {
+            cards: cards.map(card => (card.id === swapped.id ? restored : card)),
+            links: transferLinks(links, swapped.id, restored.id),
+            deletedCard: swapped,
+            undo: { ...undoPosition(cards, swapped.id), replacedId: restored.id }
+        };
+    }
 
-    const nextCards = swapped
-        ? cards.map(card => (card.id === swapped.id ? restored : card))
-        : restorePosition(cards, restored, undo);
-    const canReconnect = previousLink && otherExists && (swapped || undo?.replacedId === undefined);
-    const nextLinks = canReconnect
-        ? [...links.filter(link => link !== currentLink), previousLink]
-        : links;
-
+    const active = new Set(cards.map(card => card.id));
+    const reconnect = undoLinks(undo).filter(link =>
+        active.has(linkSide(link, restored.id).otherId)
+    );
     return {
-        cards: nextCards,
-        links: nextLinks,
-        deletedCard: swapped ?? null,
-        undo: swapped
-            ? { ...undoPosition(cards, swapped.id, currentLink), replacedId: restored.id }
-            : undefined
+        cards: restorePosition(cards, restored, undo),
+        links: [...links, ...reconnect],
+        deletedCard: null,
+        undo: undefined
     };
 }

@@ -10,6 +10,7 @@ export interface Card {
     nickname?: string;
     title?: string;
     relationshipTarget?: RelationshipTarget;
+    relationshipTargets?: Record<string, RelationshipTarget>;
     genderPres: string;
     race: DataEntry;
     charClass: DataEntry;
