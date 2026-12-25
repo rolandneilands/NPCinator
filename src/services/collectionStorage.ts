@@ -115,6 +115,10 @@ function isNpcUndo(value: unknown): value is NpcUndo {
     );
 }
 
+function isRelationshipTarget(value: unknown): boolean {
+    return value === 'npc' || value === 'party' || value === 'patron';
+}
+
 function isCard(value: unknown): value is Card {
     return (
         isRecord(value) &&
@@ -125,9 +129,12 @@ function isCard(value: unknown): value is Card {
         isOptionalString(value.nickname) &&
         isOptionalString(value.title) &&
         (value.relationshipTarget === undefined ||
-            value.relationshipTarget === 'npc' ||
-            value.relationshipTarget === 'party' ||
-            value.relationshipTarget === 'patron') &&
+            isRelationshipTarget(value.relationshipTarget)) &&
+        (value.relationshipTargets === undefined ||
+            (isRecord(value.relationshipTargets) &&
+                Object.entries(value.relationshipTargets).every(
+                    ([hookId, target]) => Boolean(getHook(hookId)) && isRelationshipTarget(target)
+                ))) &&
         nameFields.some(field => String(value[field] ?? '').trim()) &&
         isString(value.genderPres) &&
         isDataEntry(value.race) &&

@@ -19,7 +19,7 @@ function captive(role: string, lines: RelationshipLines): ExtraRole {
 }
 
 interface Hook {
-    field: 'goal' | 'challenge';
+    field: 'goal' | 'challenge' | 'background';
     entry: string;
     aliases?: string[];
     roles: [string, string];
@@ -40,6 +40,130 @@ interface Hook {
 }
 
 const hooks: Record<string, Hook> = {
+    'business-partner': {
+        field: 'goal',
+        entry: 'looking for their business partner',
+        roles: ['business partner', 'business partner'],
+        profile: 'ordinary',
+        prompt: 'Scry their business partner?',
+        lines: [
+            'Is looking for their business partner {other}.',
+            'Is in business with {other}, who is looking for them.'
+        ]
+    },
+    'marriage-match': {
+        field: 'goal',
+        entry: 'marrying into money',
+        aliases: ['marrying for a title', 'marrying for power'],
+        roles: ['suitor', 'prospective spouse'],
+        profile: 'ordinary',
+        prompt: 'Scry who they plan to marry?',
+        lines: ['Is planning to marry {other}.', 'Is considering a marriage with {other}.']
+    },
+    'royal-spouse': {
+        field: 'background',
+        entry: 'a royal spouse',
+        roles: ['royal spouse', 'spouse'],
+        profile: 'ordinary',
+        lines: ['Married {other}, a member of the royal household.', 'Is married to {other}.']
+    },
+    'royal-betrothed': {
+        field: 'background',
+        entry: 'a royal betrothed',
+        roles: ['betrothed', 'royal betrothed'],
+        profile: 'ordinary',
+        prompt: 'Scry who they’re betrothed to?',
+        lines: ['Is betrothed to {other} of the royal household.', 'Is betrothed to {other}.']
+    },
+    'interrupted-affair': {
+        field: 'challenge',
+        entry: "were just ejected from a lover's chamber by the cuckolded spouse",
+        roles: ['visitor', 'angry spouse'],
+        profile: 'ordinary',
+        prompt: 'Scry the spouse who caught them?',
+        scene: {
+            secondary: {
+                role: 'lover',
+                lines: [
+                    'Was visiting their lover {other} when they were interrupted.',
+                    'Was with {other} when their spouse arrived.'
+                ]
+            },
+            connection: [
+                'Interrupted their spouse {other} in a private meeting.',
+                'Was found in a private meeting by their spouse {other}.'
+            ]
+        },
+        lines: [
+            'Was thrown out of their lover’s chamber by {other}.',
+            'Threw {other} out of their spouse’s chamber.'
+        ]
+    },
+    'threat-delivery': {
+        field: 'goal',
+        entry: 'delivering a threat',
+        roles: ['messenger', 'recipient'],
+        profile: 'ordinary',
+        prompt: 'Scry who they’re threatening?',
+        lines: [
+            'Is carrying a threat meant for {other}.',
+            'Is the intended recipient of a threat carried by {other}.'
+        ]
+    },
+    'stalker-rival': {
+        field: 'goal',
+        entry: 'sending an invisible stalker to kill a rival',
+        roles: ['schemer', 'rival'],
+        profile: 'ordinary',
+        prompt: 'Scry the rival?',
+        lines: [
+            'Sent an invisible stalker after their rival {other}.',
+            'Has been targeted by their rival {other}.'
+        ]
+    },
+    'obedient-servant': {
+        field: 'challenge',
+        entry: 'blindly follow the word of their master',
+        roles: ['follower', 'master'],
+        profile: 'ordinary',
+        lines: [
+            'Follows {other}’s orders without question.',
+            'Gives orders that {other} follows without question.'
+        ]
+    },
+    'over-the-merchant': {
+        field: 'goal',
+        entry: 'standing over a merchant',
+        roles: ['figure standing over them', 'merchant'],
+        profile: 'ordinary',
+        prompt: 'Scry the merchant?',
+        lines: [
+            'Is standing over the merchant {other}.',
+            'Is the merchant {other} is standing over.'
+        ]
+    },
+    'spy-disinformation': {
+        field: 'goal',
+        entry: 'trying to feed disinformation to a spy',
+        roles: ['source', 'spy'],
+        profile: 'ordinary',
+        prompt: 'Scry the spy?',
+        lines: [
+            'Is trying to pass false information to {other}.',
+            'Has been approached by {other} with a tip of uncertain reliability.'
+        ]
+    },
+    'campfire-captive': {
+        field: 'goal',
+        entry: 'about to cook someone over a campfire',
+        roles: ['captor', 'captive'],
+        profile: 'ordinary',
+        prompt: 'Scry the captive?',
+        lines: [
+            'Is threatening to cook {other} over a campfire.',
+            'Is being held by {other} and needs rescuing.'
+        ]
+    },
     'blamed-victim': {
         field: 'goal',
         entry: 'blaming a victim',
@@ -814,33 +938,66 @@ export function getHook(hookId: string): Hook | undefined {
     return Object.hasOwn(hooks, hookId) ? hooks[hookId] : undefined;
 }
 
+const hookByTrait = new Map(
+    Object.entries(hooks).flatMap(([id, hook]) =>
+        [hook.entry, ...(hook.aliases ?? [])].map(
+            text => [`${hook.field}:${text}`, { id, hook }] as const
+        )
+    )
+);
+
+export function hooksForCard(card: Card) {
+    return (['challenge', 'goal', 'background'] as const).flatMap(field => {
+        const offer = hookByTrait.get(`${field}:${card[field].text}`);
+        return offer ? [offer] : [];
+    });
+}
+
 export function hookForCard(card: Card) {
-    for (const field of ['challenge', 'goal'] as const) {
-        const match = Object.entries(hooks).find(
-            ([, hook]) =>
-                hook.field === field &&
-                (hook.entry === card[field].text || hook.aliases?.includes(card[field].text))
-        );
-        if (match) return { id: match[0], hook: match[1] };
-    }
-    return undefined;
+    return hooksForCard(card)[0];
+}
+
+export function targetForHook(card: Card, hookId: string): RelationshipTarget | undefined {
+    return (
+        card.relationshipTargets?.[hookId] ??
+        (hookForCard(card)?.id === hookId ? card.relationshipTarget : undefined)
+    );
+}
+
+function rollTarget(hook: Hook, random: () => number): RelationshipTarget {
+    const roll = random();
+    return hook.party && roll < 0.2 ? 'party' : hook.patron && roll >= 0.75 ? 'patron' : 'npc';
+}
+
+function assignTargets(card: Card, targets: Record<string, RelationshipTarget>): Card {
+    const { relationshipTarget: _target, relationshipTargets: _targets, ...rest } = card;
+    const first = hookForCard(card);
+    if (!first) return rest;
+    const relationshipTarget = targets[first.id];
+    return Object.keys(targets).length > 1
+        ? { ...rest, relationshipTarget, relationshipTargets: targets }
+        : { ...rest, relationshipTarget };
 }
 
 export function rollRelationshipTarget(card: Card, random = Math.random): Card {
-    const offer = hookForCard(card);
-    if (!offer) {
-        const { relationshipTarget: _target, ...unlinked } = card;
-        return unlinked;
-    }
+    return assignTargets(
+        card,
+        Object.fromEntries(hooksForCard(card).map(({ id, hook }) => [id, rollTarget(hook, random)]))
+    );
+}
 
-    const roll = random();
-    const relationshipTarget =
-        offer.hook.party && roll < 0.2
-            ? 'party'
-            : offer.hook.patron && roll >= 0.75
-              ? 'patron'
-              : 'npc';
-    return { ...card, relationshipTarget };
+export function updateRelationshipTargets(previous: Card, next: Card, random = Math.random): Card {
+    const existing = hooksForCard(previous);
+    const targets = new Map(existing.map(({ id }) => [id, targetForHook(previous, id) ?? 'npc']));
+    return assignTargets(
+        next,
+        Object.fromEntries(
+            hooksForCard(next).map(({ id, hook }) => [
+                id,
+                targets.get(id) ?? rollTarget(hook, random)
+            ])
+        )
+    );
 }
 
 const profiles: Record<Profile, ReadonlyArray<readonly [string, number]>> = {

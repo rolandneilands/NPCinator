@@ -335,9 +335,9 @@ test('a late lover appears as deceased on the reciprocal card', async ({ page })
     await page.getByRole('button', { name: 'Scry their late lover?', exact: true }).click();
     const cards = page.locator('.card');
     await expect(cards).toHaveCount(2);
-    await expect(cards.nth(1).locator('.card-relationship')).toContainText('Is deceased.');
+    await expect(cards.nth(1)).toContainText('Is deceased.');
     await expect(cards.nth(1).locator('.card-relationship a')).toHaveText('Mira Vale');
-    await expect(cards.first().locator('.card-relationship')).toContainText('back from the dead');
+    await expect(cards.first()).toContainText('back from the dead');
 });
 
 test('looking for a suspect at the scene gives a neutral prompt', async ({ page }) => {
@@ -347,9 +347,7 @@ test('looking for a suspect at the scene gives a neutral prompt', async ({ page 
         goal: { text: 'looking for any suspect at a scene' }
     });
     await page.getByRole('button', { name: 'Scry a suspect?', exact: true }).click();
-    await expect(page.locator('.card').nth(1).locator('.card-relationship')).toContainText(
-        'someone to question'
-    );
+    await expect(page.locator('.card').nth(1)).toContainText('someone to question');
 });
 
 test('plague victims can be revealed independently', async ({ page }) => {
@@ -392,4 +390,43 @@ test('a child can keep the parent’s surname when re-spun from the kidnapper’
     const replacementId = swapped.links!.find(link => link.edge === 'captive')!.counterpartId;
     expect(replacementId).not.toBe(childId);
     expect(swapped.cards.find(card => card.id === replacementId)?.lastName).toBe('Vale');
+});
+
+test('Background, Goal, and Challenge can each reveal their own NPC on the same card', async ({
+    page
+}) => {
+    await start(page, {
+        ...source,
+        background: { text: 'a royal spouse' },
+        goal: { text: 'trying to feed disinformation to a spy' },
+        relationshipTarget: 'npc'
+    });
+    const parent = page.getByRole('article', { name: 'Mira Vale' });
+    const cards = page.locator('.card');
+    const creditor = parent.getByRole('button', { name: 'Scry their creditor?', exact: true });
+    const spy = parent.getByRole('button', { name: 'Scry the spy?', exact: true });
+    const spouse = parent.getByRole('button', { name: 'Scry their spouse?', exact: true });
+    await expect(creditor).toBeVisible();
+    await expect(spy).toBeVisible();
+    await expect(spouse).toBeVisible();
+    await spy.click();
+    await expect(creditor).toBeVisible();
+    await creditor.click();
+    await spouse.click();
+    await expect(cards).toHaveCount(4);
+    const linked = await snapshot(page);
+    expect(linked.links?.map(link => link.hookId)).toEqual([
+        'spy-disinformation',
+        'overdue-debt',
+        'royal-spouse'
+    ]);
+
+    await page.reload();
+    await expect(parent.locator('.card-relationship a')).toHaveCount(3);
+    await parent.getByRole('button', { name: 'Re-roll goal', exact: true }).click();
+    expect((await snapshot(page)).links?.map(link => link.hookId)).toEqual([
+        'overdue-debt',
+        'royal-spouse'
+    ]);
+    await expect(cards).toHaveCount(4);
 });

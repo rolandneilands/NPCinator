@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateCharacter } from './characterGenerator';
+import backgroundData from './data/background.json';
 import challengeData from './data/challenge.json';
 import goalData from './data/goal.json';
 import {
@@ -8,7 +9,9 @@ import {
     linkedCharacterType,
     linkedFamilySurname,
     linkPresentation,
-    rollRelationshipTarget
+    rollRelationshipTarget,
+    targetForHook,
+    updateRelationshipTargets
 } from './relationshipHooks';
 
 const base = generateCharacter(0, 'Character', () => 0.5);
@@ -89,14 +92,34 @@ describe('expanded relationship hooks', () => {
         ['recent-robbery', 'robber'],
         ['stalker-sender', 'person who sent it'],
         ['hunter-and-quarry', 'hunter'],
-        ['tip-off', 'informant']
+        ['tip-off', 'informant'],
+        ['business-partner', 'business partner'],
+        ['marriage-match', 'prospective spouse'],
+        ['royal-spouse', 'spouse'],
+        ['royal-betrothed', 'royal betrothed'],
+        ['interrupted-affair', 'angry spouse'],
+        ['threat-delivery', 'recipient'],
+        ['stalker-rival', 'rival'],
+        ['obedient-servant', 'master'],
+        ['over-the-merchant', 'merchant'],
+        ['spy-disinformation', 'spy'],
+        ['campfire-captive', 'captive']
     ])('links the existing %s entry and renders both sides', (hookId, role) => {
         const hook = getHook(hookId)!;
-        const rows = hook.field === 'goal' ? goalData.Goal : challengeData.Challenge;
+        const rows = {
+            goal: goalData.Goal,
+            challenge: challengeData.Challenge,
+            background: backgroundData.Background
+        }[hook.field];
         for (const text of [hook.entry, ...(hook.aliases ?? [])]) {
             const entry = rows.find(row => row.text === text);
             expect(entry).toBeDefined();
-            const card = { ...base, challenge: { text: 'are tired' }, [hook.field]: entry! };
+            const card = {
+                ...base,
+                challenge: { text: 'are tired' },
+                goal: { text: 'looking for work' },
+                [hook.field]: entry!
+            };
             expect(hookForCard(card)?.id).toBe(hookId);
         }
 
@@ -149,4 +172,28 @@ describe('parent and child surnames', () => {
         const lateChild = { hookId: 'late-child', sourceId: 0, counterpartId: 1 };
         expect(linkedFamilySurname(1, [lateChild], [parent], () => 0)).toBe('Vale');
     });
+});
+
+it('keeps each relationship target tied to its own hook when another field changes', () => {
+    const card = {
+        ...base,
+        challenge: { text: 'have an overdue debt' },
+        goal: { text: 'trying to feed disinformation to a spy' },
+        background: { text: 'a royal spouse' }
+    };
+    const rolled = rollRelationshipTarget(card, () => 0);
+    expect(targetForHook(rolled, 'overdue-debt')).toBe('party');
+    expect(targetForHook(rolled, 'spy-disinformation')).toBe('npc');
+    expect(targetForHook(rolled, 'royal-spouse')).toBe('npc');
+    const updated = updateRelationshipTargets(
+        rolled,
+        {
+            ...rolled,
+            challenge: { text: 'are tired' }
+        },
+        () => 0.99
+    );
+    expect(targetForHook(updated, 'overdue-debt')).toBeUndefined();
+    expect(targetForHook(updated, 'spy-disinformation')).toBe('npc');
+    expect(targetForHook(updated, 'royal-spouse')).toBe('npc');
 });
