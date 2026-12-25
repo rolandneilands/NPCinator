@@ -31,6 +31,7 @@ import {
     linkKey,
     includesCard,
     linkedCharacterType,
+    linkedFamilySurname,
     linkPresentation,
     linkSide,
     presetPatronFor,
@@ -261,7 +262,10 @@ export default function Main() {
                 generateCharacter(id, linkedCharacterType(link, false), undefined, rules)
             );
 
-        if (!known && link.patron) generated.patron = link.patron;
+        if (!known) {
+            if (link.patron) generated.patron = link.patron;
+            generated.lastName = linkedFamilySurname(id, [link], charList) ?? generated.lastName;
+        }
         setLinks(previous =>
             offer.hook.captivity || offer.hook.scene
                 ? addIncidentRole(previous, role, link)
@@ -310,6 +314,8 @@ export default function Main() {
             .map(candidate => presetPatronFor(candidate, counterpart.id))
             .find(Boolean);
         if (inheritedPatron) generated.patron = inheritedPatron;
+        generated.lastName =
+            linkedFamilySurname(counterpart.id, links, charList) ?? generated.lastName;
 
         finishReveal(counterpart.id);
         setDeletedCard(counterpart);

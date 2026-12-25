@@ -6,6 +6,7 @@ import {
     getHook,
     hookForCard,
     linkedCharacterType,
+    linkedFamilySurname,
     linkPresentation,
     rollRelationshipTarget
 } from './relationshipHooks';
@@ -103,5 +104,49 @@ describe('expanded relationship hooks', () => {
         expect(linkPresentation(link, 0)).toMatchObject({ role, otherId: 1 });
         expect(linkPresentation(link, 1)).toMatchObject({ otherId: 0 });
         expect(hook.lines.every(line => line.includes('{other}'))).toBe(true);
+    });
+});
+
+describe('parent and child surnames', () => {
+    it('shares a relative’s surname on 90% of rolls in either direction', () => {
+        const parent = { ...base, lastName: 'Vale' };
+        const child = { ...base, id: 1, lastName: 'Vale' };
+        const parentChild = {
+            hookId: 'kidnapped-child',
+            sourceId: 0,
+            counterpartId: 1,
+            edge: 'captive'
+        } as const;
+        expect(linkedFamilySurname(1, [parentChild], [parent], () => 0.899)).toBe('Vale');
+        expect(linkedFamilySurname(0, [parentChild], [child], () => 0)).toBe('Vale');
+        expect(linkedFamilySurname(1, [parentChild], [parent], () => 0.9)).toBeUndefined();
+        expect(
+            linkedFamilySurname(1, [parentChild], [{ ...parent, lastName: '' }], () => 0)
+        ).toBeUndefined();
+    });
+
+    it('uses the parent link for a captive alongside an unrelated captor link', () => {
+        const parent = { ...base, lastName: 'Vale' };
+        const captor = { ...base, id: 2, lastName: 'Thorne' };
+        const custody = {
+            hookId: 'kidnapped-child',
+            sourceId: 2,
+            counterpartId: 1,
+            edge: 'custody'
+        } as const;
+        const parentChild = {
+            hookId: 'kidnapped-child',
+            sourceId: 0,
+            counterpartId: 1,
+            edge: 'captive'
+        } as const;
+        expect(linkedFamilySurname(1, [custody, parentChild], [parent, captor], () => 0)).toBe(
+            'Vale'
+        );
+        expect(
+            linkedFamilySurname(2, [custody, parentChild], [parent, captor], () => 0)
+        ).toBeUndefined();
+        const lateChild = { hookId: 'late-child', sourceId: 0, counterpartId: 1 };
+        expect(linkedFamilySurname(1, [lateChild], [parent], () => 0)).toBe('Vale');
     });
 });

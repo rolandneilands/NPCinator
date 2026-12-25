@@ -33,6 +33,7 @@ interface Hook {
         thirdConnectsTo?: 'primary' | 'secondary';
     };
     profile: Profile;
+    familySurnameRole?: IncidentRole;
     prompt?: string;
     party?: string;
     patron?: RelationshipLines;
@@ -128,6 +129,7 @@ const hooks: Record<string, Hook> = {
         field: 'goal',
         entry: 'raising their dead child',
         roles: ['parent', 'late child'],
+        familySurnameRole: 'primary',
         profile: 'ordinary',
         prompt: 'Scry their late child?',
         lines: [
@@ -578,6 +580,7 @@ const hooks: Record<string, Hook> = {
         field: 'challenge',
         entry: 'are searching for their kidnapped child',
         roles: ['parent', 'kidnapper'],
+        familySurnameRole: 'secondary',
         profile: 'villain',
         prompt: 'Scry the kidnapper?',
         captivity: captive('missing child', [
@@ -952,6 +955,25 @@ export function includesCard(link: NpcLink, id: number): boolean {
 export function linkSide(link: NpcLink, id: number) {
     const sourceSide = link.sourceId === id;
     return { sourceSide, otherId: sourceSide ? link.counterpartId : link.sourceId };
+}
+
+export function linkedFamilySurname(
+    cardId: number,
+    links: readonly NpcLink[],
+    cards: readonly Card[],
+    random = Math.random
+): string | undefined {
+    for (const link of links) {
+        const role = getHook(link.hookId)?.familySurnameRole;
+        if (!role || !includesCard(link, cardId) || directRole(link) !== role) continue;
+
+        const relative = cards.find(card => card.id === linkSide(link, cardId).otherId);
+        if (relative?.lastName.trim()) {
+            return random() < 0.9 ? relative.lastName : undefined;
+        }
+    }
+
+    return undefined;
 }
 
 export function linkPresentation(link: NpcLink, id: number) {

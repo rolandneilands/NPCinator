@@ -367,3 +367,29 @@ test('plague victims can be revealed independently', async ({ page }) => {
     expect(collection.links).toHaveLength(2);
     expect(new Set(collection.links!.map(link => link.incidentId)).size).toBe(1);
 });
+
+test('a child can keep the parent’s surname when re-spun from the kidnapper’s card', async ({
+    page
+}) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are searching for their kidnapped child' }
+    });
+    await page.evaluate(() => {
+        Math.random = () => 0.5;
+    });
+    const parent = page.getByRole('article', { name: 'Mira Vale' });
+    await parent.getByRole('button', { name: 'Scry the kidnapper?' }).click();
+    await parent.getByRole('button', { name: 'Scry the missing child?' }).click();
+
+    const original = await snapshot(page);
+    const captorId = original.links!.find(link => !link.edge)!.counterpartId;
+    const childId = original.links!.find(link => link.edge === 'captive')!.counterpartId;
+    expect(original.cards.find(card => card.id === childId)?.lastName).toBe('Vale');
+    const captor = page.locator('.card').filter({ has: page.locator(`#npc-${captorId}-name`) });
+    await captor.getByRole('button', { name: 'Re-spin missing child', exact: true }).click();
+    const swapped = await snapshot(page);
+    const replacementId = swapped.links!.find(link => link.edge === 'captive')!.counterpartId;
+    expect(replacementId).not.toBe(childId);
+    expect(swapped.cards.find(card => card.id === replacementId)?.lastName).toBe('Vale');
+});
