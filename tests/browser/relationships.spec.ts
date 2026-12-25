@@ -230,6 +230,16 @@ test('a replacement negotiator can still reveal the hostage', async ({ page }) =
 
 const sharedScenes = [
     {
+        goal: 'conducting a prisoner exchange',
+        prompts: ['Scry a prisoner?', 'Scry the other prisoner?'],
+        hookId: 'prisoner-exchange'
+    },
+    {
+        goal: 'carrying an important message',
+        prompts: ['Scry who the message is for?', 'Scry who sent the message?'],
+        hookId: 'important-message'
+    },
+    {
         goal: "sabotaging the rival for their lover's affection",
         prompts: ['Scry their romantic rival?', 'Scry the beloved?'],
         hookId: 'love-rival'

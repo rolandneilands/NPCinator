@@ -111,7 +111,13 @@ describe('expanded relationship hooks', () => {
         ['rampaging-against-tyrants', 'tyrant'],
         ['rebellion-leaders', 'rebel leader'],
         ['were-creature-pack', 'pack member'],
-        ['were-creature-scratch', 'were-creature']
+        ['were-creature-scratch', 'were-creature'],
+        ['prisoner-exchange', 'prisoner'],
+        ['acts-through-others', 'intermediary'],
+        ['resisting-mind-control', 'controller'],
+        ['under-mind-control', 'controller'],
+        ['important-message', 'recipient'],
+        ['unrequited-love', 'uninterested beloved']
     ])('links the existing %s entry and renders both sides', (hookId, role) => {
         const hook = getHook(hookId)!;
         const rows = {

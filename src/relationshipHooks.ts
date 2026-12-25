@@ -40,6 +40,114 @@ interface Hook {
 }
 
 const hooks: Record<string, Hook> = {
+    'prisoner-exchange': {
+        field: 'goal',
+        entry: 'conducting a prisoner exchange',
+        roles: ['negotiator', 'prisoner'],
+        profile: 'ordinary',
+        prompt: 'Scry a prisoner?',
+        scene: {
+            secondary: {
+                role: 'second prisoner',
+                prompt: 'Scry the other prisoner?',
+                lines: [
+                    'Is arranging for {other} to be released as part of an exchange.',
+                    'Is awaiting release in an exchange arranged by {other}.'
+                ]
+            },
+            connection: [
+                'Is due to be released in exchange for {other}.',
+                'Is due to be released in exchange for {other}.'
+            ]
+        },
+        lines: [
+            'Is negotiating for the release of {other}.',
+            'Is a prisoner whose release {other} is negotiating.'
+        ]
+    },
+    'acts-through-others': {
+        field: 'challenge',
+        entry: 'will only act against enemies through others',
+        roles: ['schemer', 'intermediary'],
+        profile: 'follower',
+        prompt: 'Scry who acts for them?',
+        scene: {
+            secondary: {
+                role: 'enemy',
+                prompt: 'Scry their enemy?',
+                lines: [
+                    'Acts against their enemy {other} only through intermediaries.',
+                    'Has become a target of {other}, who acts through intermediaries.'
+                ]
+            },
+            connection: [
+                'Has been sent to act against {other}.',
+                'Is being targeted by {other}, who is acting for someone else.'
+            ]
+        },
+        lines: [
+            'Relies on {other} to act against their enemies.',
+            'Acts on behalf of {other} against their enemies.'
+        ]
+    },
+    'resisting-mind-control': {
+        field: 'challenge',
+        entry: 'are fighting against mind-control',
+        roles: ['resisting NPC', 'controller'],
+        profile: 'hostile',
+        prompt: 'Scry who’s trying to control them?',
+        lines: [
+            'Is fighting the influence of {other}.',
+            'Is trying to control {other}, who is resisting.'
+        ]
+    },
+    'under-mind-control': {
+        field: 'challenge',
+        entry: 'are completely under mind-control',
+        roles: ['controlled NPC', 'controller'],
+        profile: 'hostile',
+        prompt: 'Scry who’s controlling them?',
+        lines: [
+            'Is under the mental control of {other}.',
+            'Is exercising mental control over {other}.'
+        ]
+    },
+    'important-message': {
+        field: 'goal',
+        entry: 'carrying an important message',
+        roles: ['messenger', 'recipient'],
+        profile: 'ordinary',
+        prompt: 'Scry who the message is for?',
+        scene: {
+            secondary: {
+                role: 'sender',
+                prompt: 'Scry who sent the message?',
+                lines: [
+                    'Is carrying an important message sent by {other}.',
+                    'Has entrusted an important message to {other}.'
+                ]
+            },
+            connection: [
+                'Is the intended recipient of a message from {other}.',
+                'Sent an important message to {other}.'
+            ]
+        },
+        lines: [
+            'Is carrying an important message for {other}.',
+            'Is the intended recipient of an important message carried by {other}.'
+        ]
+    },
+    'unrequited-love': {
+        field: 'challenge',
+        entry: 'are in unrequited love',
+        roles: ['admirer', 'uninterested beloved'],
+        profile: 'ordinary',
+        prompt: 'Scry who they love?',
+        lines: [
+            'Loves {other}, who does not return their feelings.',
+            'Has the affection of {other} and does not feel the same way.'
+        ]
+    },
     'scalped-enemy': {
         field: 'goal',
         entry: 'scalping an enemy',
