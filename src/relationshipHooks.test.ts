@@ -103,7 +103,15 @@ describe('expanded relationship hooks', () => {
         ['obedient-servant', 'master'],
         ['over-the-merchant', 'merchant'],
         ['spy-disinformation', 'spy'],
-        ['campfire-captive', 'captive']
+        ['campfire-captive', 'captive'],
+        ['scalped-enemy', 'enemy'],
+        ['arranged-marriage-escape', 'intended spouse'],
+        ['arranged-marriage-meeting', 'intended spouse'],
+        ['covert-revenge', 'agent'],
+        ['rampaging-against-tyrants', 'tyrant'],
+        ['rebellion-leaders', 'rebel leader'],
+        ['were-creature-pack', 'pack member'],
+        ['were-creature-scratch', 'were-creature']
     ])('links the existing %s entry and renders both sides', (hookId, role) => {
         const hook = getHook(hookId)!;
         const rows = {

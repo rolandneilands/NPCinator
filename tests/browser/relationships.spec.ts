@@ -430,3 +430,22 @@ test('Background, Goal, and Challenge can each reveal their own NPC on the same 
     ]);
     await expect(cards).toHaveCount(4);
 });
+
+test('were-creatures can be revealed independently as members of the same pack', async ({
+    page
+}) => {
+    await start(page, {
+        ...source,
+        challenge: { text: 'are tired' },
+        goal: { text: 'biting themselves a pack of were-creatures' }
+    });
+    const founder = page.getByRole('article', { name: 'Mira Vale' });
+    await founder.getByRole('button', { name: 'Scry another pack member?', exact: true }).click();
+    await expect(page.locator('.card')).toHaveCount(2);
+    await founder.getByRole('button', { name: 'Scry a pack member?', exact: true }).click();
+    await expect(page.locator('.card')).toHaveCount(3);
+    const scene = await snapshot(page);
+    expect(scene.links).toHaveLength(3);
+    expect(scene.links!.filter(link => link.edge === 'connection')).toHaveLength(1);
+    expect(new Set(scene.links!.map(link => link.incidentId)).size).toBe(1);
+});

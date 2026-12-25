@@ -40,6 +40,182 @@ interface Hook {
 }
 
 const hooks: Record<string, Hook> = {
+    'scalped-enemy': {
+        field: 'goal',
+        entry: 'scalping an enemy',
+        roles: ['attacker', 'enemy'],
+        profile: 'ordinary',
+        prompt: 'Scry the enemy?',
+        lines: ['Has attacked their enemy {other}.', 'Was attacked by their enemy {other}.']
+    },
+    'arranged-marriage-escape': {
+        field: 'goal',
+        entry: 'escaping an arranged marriage',
+        roles: ['runaway', 'intended spouse'],
+        profile: 'ordinary',
+        prompt: 'Scry their intended spouse?',
+        scene: {
+            secondary: {
+                role: 'matchmaker',
+                lines: [
+                    'Is fleeing a marriage arranged by {other}.',
+                    'Arranged the match that {other} is trying to escape.'
+                ]
+            },
+            connection: [
+                'Was promised a marriage by {other}.',
+                'Helped arrange a marriage for {other}.'
+            ]
+        },
+        lines: [
+            'Is trying to escape a marriage arranged with {other}.',
+            'Had a marriage arranged with {other}, who has fled.'
+        ]
+    },
+    'arranged-marriage-meeting': {
+        field: 'goal',
+        entry: 'entering an arranged marriage, sight unseen',
+        roles: ['betrothed', 'intended spouse'],
+        profile: 'ordinary',
+        prompt: 'Scry their intended spouse?',
+        scene: {
+            secondary: {
+                role: 'matchmaker',
+                lines: [
+                    'Has agreed to a match arranged by {other}.',
+                    'Arranged a match for {other} without introducing the pair.'
+                ]
+            },
+            connection: [
+                'Was introduced to the idea of the match by {other}.',
+                'Helped arrange a marriage for {other}.'
+            ]
+        },
+        lines: [
+            'Is betrothed to {other}, whom they have yet to meet.',
+            'Is betrothed to {other} and has yet to meet them.'
+        ]
+    },
+    'covert-revenge': {
+        field: 'goal',
+        entry: 'acting friendly while their agents take covert revenge',
+        roles: ['schemer', 'agent'],
+        profile: 'hostile',
+        prompt: 'Scry an agent?',
+        scene: {
+            secondary: {
+                role: 'target',
+                lines: [
+                    'Is keeping up friendly appearances with {other}.',
+                    'Is unaware that {other} is plotting revenge against them.'
+                ]
+            },
+            third: {
+                role: 'second agent',
+                profile: 'hostile',
+                prompt: 'Scry another agent?',
+                lines: [
+                    'Has quietly enlisted {other} in their revenge.',
+                    'Is helping {other} carry out a covert reprisal.'
+                ]
+            },
+            connection: [
+                'Is secretly acting against {other}.',
+                'Is the target of a plot involving {other}.'
+            ],
+            thirdConnection: [
+                'Is helping to secretly take revenge on {other}.',
+                'Is in the sights of {other}.'
+            ]
+        },
+        lines: [
+            'Is relying on {other} to carry out a discreet reprisal.',
+            'Is acting secretly on behalf of {other}.'
+        ]
+    },
+    'rampaging-against-tyrants': {
+        field: 'goal',
+        entry: 'rampaging against the tyrants',
+        roles: ['rebel', 'tyrant'],
+        profile: 'villain',
+        prompt: 'Scry a tyrant?',
+        scene: {
+            secondary: {
+                role: 'second tyrant',
+                profile: 'villain',
+                prompt: 'Scry another tyrant?',
+                lines: [
+                    'Is also taking the fight to {other}.',
+                    'Has drawn the fury of the rebel {other}.'
+                ]
+            }
+        },
+        lines: [
+            'Is taking the fight to the tyrant {other}.',
+            'Is facing an uprising led by {other}.'
+        ]
+    },
+    'rebellion-leaders': {
+        field: 'goal',
+        entry: 'looking for the leaders of a rebellion',
+        roles: ['seeker', 'rebel leader'],
+        profile: 'ordinary',
+        prompt: 'Scry a rebel leader?',
+        scene: {
+            secondary: {
+                role: 'second rebel leader',
+                prompt: 'Scry another rebel leader?',
+                lines: [
+                    'Is also searching for the rebel leader {other}.',
+                    'Is one of the rebel leaders {other} is looking for.'
+                ]
+            },
+            connection: [
+                'Shares leadership of the rebellion with {other}.',
+                'Helps lead the same rebellion as {other}.'
+            ]
+        },
+        lines: [
+            'Is looking for the rebel leader {other}.',
+            'Is a rebel leader being sought by {other}.'
+        ]
+    },
+    'were-creature-pack': {
+        field: 'goal',
+        entry: 'biting themselves a pack of were-creatures',
+        roles: ['pack founder', 'pack member'],
+        profile: 'ordinary',
+        prompt: 'Scry a pack member?',
+        scene: {
+            secondary: {
+                role: 'second pack member',
+                prompt: 'Scry another pack member?',
+                lines: [
+                    'Has also drawn {other} into their were-creature pack.',
+                    'Is becoming a were-creature and has been drawn into {other}’s pack.'
+                ]
+            },
+            connection: [
+                'Runs in the same pack as {other}.',
+                'Belongs to the same pack as {other}.'
+            ]
+        },
+        lines: [
+            'Is building a pack of were-creatures and has brought {other} into it.',
+            'Is becoming a were-creature and belongs to {other}’s pack.'
+        ]
+    },
+    'were-creature-scratch': {
+        field: 'challenge',
+        entry: 'were recently scratched by a were creature',
+        roles: ['scratched NPC', 'were-creature'],
+        profile: 'ordinary',
+        prompt: 'Scry the were-creature?',
+        lines: [
+            'Was recently scratched by the were-creature {other}.',
+            'Scratched {other} in a recent encounter.'
+        ]
+    },
     'business-partner': {
         field: 'goal',
         entry: 'looking for their business partner',
