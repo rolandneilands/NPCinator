@@ -34,8 +34,10 @@ ID or an explicit list of book IDs such as `["srd", "phb"]` as `sources`. Filter
 apply to ancestry, class and rules-dependent challenges, just as in the browser.
 
 Each preset field is text. A matching catalog entry keeps its references. A
-known entry outside the selected books is rejected. Custom text is kept without
-catalog references. Blank strings can omit name parts if at least one name part
+known entry outside the selected books returns HTTP 400. To retry, set
+`sources` to `"all"` or pass a preset or book IDs that include the entry’s
+sources. Use `GET /api/v1/options` to find the presets and book IDs. Custom
+text is kept without catalog references or tags. Blank strings can omit name parts if at least one name part
 remains. Names and titles, ancestry (`race`), class (`charClass`), background,
 goal, challenge, gender presentation (`genderPres`) and patron can be preset.
 
@@ -50,10 +52,18 @@ roll. The source filter applies to the field being rolled. Other fields keep
 their values, including results from previously selected books. If the generator
 has no alternative for the requested field, its current value is returned.
 
-Both POST operations return `npc`, `sources`, `copyText`, `references` and
-`numbersByField`. The last two values are the ordered citation strings and their
+Both POST operations return `npc`, `sources`, `copyText`, `fieldInfo`,
+`references` and `numbersByField`. The reference values are the ordered citation strings and their
 one-based footnote numbers by field. On respin the citations are rebuilt from
-the submitted text and the new roll. Unrecognised text has no catalog citation.
+the submitted text and the new roll.
+
+`fieldInfo` is an object keyed by NPC field. A catalog-backed field containing
+unrecognised text returns a non-blocking `custom_text` code and a message.
+For example, `fieldInfo.race.code` is `"custom_text"` for a homebrew ancestry.
+Use it to label a field as custom. The text is kept, and standard generation
+weights still apply to fields being rolled. Names and gender presentation
+accept text directly and don't generate this notice. The object is empty when
+all catalog-backed fields match entries.
 
 The API stores no drafts or campaign records. Clients should send only the
 generation fields and settings. Client mistakes return a JSON `error` string

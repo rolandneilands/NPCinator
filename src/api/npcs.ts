@@ -79,17 +79,24 @@ function readFields(value: unknown, complete: boolean): Partial<Record<Field, st
     return result;
 }
 
+function findEntry(entries: DataEntry[], text: string) {
+    const key = text.toLowerCase();
+    return entries.find(entry => entry.text.toLowerCase() === key);
+}
+
 function resolveEntry(
     field: EntryField,
     text: string,
     choices?: ReturnType<typeof characterEntries>
 ): DataEntry {
-    const key = text.toLowerCase();
-    const matches = (entry: DataEntry) => entry.text.toLowerCase() === key;
-    const available = (choices ?? allEntries)[field].find(matches);
+    const available = findEntry((choices ?? allEntries)[field], text);
     if (available) return { ...available, text };
-    if (choices && allEntries[field].some(matches)) {
-        throw new InvalidInput(`${field} is outside the selected sourcebooks.`);
+    if (choices && findEntry(allEntries[field], text)) {
+        throw new InvalidInput(
+            `The preset for "${field}" is outside the selected sourcebooks. ` +
+                'Set "sources" to "all" or choose a preset or book IDs that include the entry’s sources, then retry. ' +
+                'GET /api/v1/options lists the presets and book IDs.'
+        );
     }
     return { text };
 }
@@ -130,6 +137,17 @@ function result(card: Card, sources: SourcebookSelection) {
             ])
         },
         sources: sources ?? 'all',
+        fieldInfo: Object.fromEntries(
+            entryFields
+                .filter(field => !findEntry(allEntries[field], card[field].text))
+                .map(field => [
+                    field,
+                    {
+                        code: 'custom_text',
+                        message: 'Custom text has no catalog reference or tags.'
+                    }
+                ])
+        ),
         ...cardFootnotes(card),
         copyText: cardToText(card)
     };
