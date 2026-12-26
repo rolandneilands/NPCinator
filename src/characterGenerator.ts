@@ -41,6 +41,17 @@ const patrons = dataPatron['Patron'] as PatronEntry[];
 
 const genders = ['A masculine', 'A feminine', 'An androgynous'];
 
+export function characterEntries(rules: RulesOptions) {
+    return {
+        race: rules.races,
+        charClass: rules.classes,
+        challenge: rules.challenges,
+        background: backgrounds,
+        goal: goals,
+        patron: patrons
+    };
+}
+
 export const characterTypes = ['Character', 'Villain', 'Lackey', 'Hero', 'Sidekick'] as const;
 
 function randomEntry<T>(entries: readonly T[], random: () => number = Math.random): T {
@@ -141,26 +152,31 @@ function differentFirstName(current: string, random: () => number): string {
     return current;
 }
 
+type PresetFields = Partial<
+    Omit<Card, 'id' | 'charType' | 'relationshipTarget' | 'relationshipTargets'>
+>;
+
 export function generateCharacter(
     id: number,
     charType: string,
     random: () => number = Math.random,
-    rules: RulesOptions = allRules
+    rules: RulesOptions = allRules,
+    preset: PresetFields = {}
 ): Card {
-    const charClass = randomEntry(rules.classes, random);
+    const charClass = preset.charClass ?? randomEntry(rules.classes, random);
 
     const card: Card = {
         id,
         charType,
-        firstName: genFirstName(random),
-        lastName: randomEntry(surnames, random),
-        genderPres: randomEntry(genders, random),
-        race: randomEntry(rules.races, random),
+        firstName: preset.firstName ?? genFirstName(random),
+        lastName: preset.lastName ?? randomEntry(surnames, random),
+        genderPres: preset.genderPres ?? randomEntry(genders, random),
+        race: preset.race ?? randomEntry(rules.races, random),
         charClass,
-        background: weightedPick(backgrounds, charType, random),
-        challenge: weightedPick(rules.challenges, charType, random),
-        goal: weightedPick(goals, charType, random),
-        patron: pickPatron(patrons, charType, charClass.text, undefined, random)
+        background: preset.background ?? weightedPick(backgrounds, charType, random),
+        challenge: preset.challenge ?? weightedPick(rules.challenges, charType, random),
+        goal: preset.goal ?? weightedPick(goals, charType, random),
+        patron: preset.patron ?? pickPatron(patrons, charType, charClass.text, undefined, random)
     };
 
     const hasNickname = random() < 0.2;
@@ -168,11 +184,24 @@ export function generateCharacter(
     const omitFirstName = random() < 0.01;
     const omitSurname = random() < 0.01;
 
-    if (hasNickname) card.nickname = rollNameDetail(card, 'nickname', random);
-    if (hasTitle) card.title = rollNameDetail(card, 'title', random);
+    if (preset.nickname !== undefined) card.nickname = preset.nickname;
+    if (preset.title !== undefined) card.title = preset.title;
+    if (preset.nickname === undefined && hasNickname)
+        card.nickname = rollNameDetail(card, 'nickname', random);
+    if (preset.title === undefined && hasTitle) card.title = rollNameDetail(card, 'title', random);
 
-    if (omitFirstName) card.firstName = '';
-    if (omitSurname && (card.firstName || card.nickname || card.title)) card.lastName = '';
+    if (
+        preset.firstName === undefined &&
+        omitFirstName &&
+        (card.lastName || card.nickname || card.title)
+    )
+        card.firstName = '';
+    if (
+        preset.lastName === undefined &&
+        omitSurname &&
+        (card.firstName || card.nickname || card.title)
+    )
+        card.lastName = '';
 
     return card;
 }

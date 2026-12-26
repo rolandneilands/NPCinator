@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { rulesOptions, sourcebooks } from '../sourcebooks';
+import { freeSourcebookIds, rulesOptions, sourcebooks } from '../sourcebooks';
 import type { SourcebookId, SourcebookSelection } from '../sourcebooks';
 
 const allBookIds = sourcebooks.map(book => book.id);
@@ -83,7 +83,7 @@ export default function SourcebookFilter({ selected, onApply }: Props) {
                             Select books that together offer at least one ancestry and class.
                         </p>
                         <div className="sourcebook-actions">
-                            <button type="button" onClick={() => setDraft(['srd'])}>
+                            <button type="button" onClick={() => setDraft([...freeSourcebookIds])}>
                                 Free rules only
                             </button>
                             <button
