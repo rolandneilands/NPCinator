@@ -113,7 +113,7 @@ a corresponding benefit.
 - Independent attribute regeneration.
 - Optional nicknames and descriptive titles, with independent add and re-roll controls for all name parts (Story 9).
 - Curated Goal and Challenge relationships with party hooks, patron agents and reversible linked NPC pairs (Story 12).
-- Multi-link incidents with independently revealed roles and reversible swaps, including kidnapping, hostage, witness, assassination, betrayal and romance hooks (first slice of Story 13).
+- Multi-link incidents with independently revealed roles and reversible swaps, including kidnapping, hostage, witness, assassination, betrayal and romance hooks (Story 13).
 - Owned-sourcebook filtering for ancestry, class, and rules-dependent challenges.
 - Free rules only preset with page links to the 2014 SRD 5.1.
 - Numbered card references and matching markers in clipboard output.
@@ -412,7 +412,6 @@ are not required for the shared release.
 
 | Historical story | Scope                                          |
 | ---------------- | ---------------------------------------------- |
-| 6.4f.1           | Portrait branding and logo refinement          |
 | 6.4f.2           | Reveal animation fluidity                      |
 | 6.4f.3           | Revivify animation refinement                  |
 | 6.4e.3c.3c       | Historical application upgrade testing         |
@@ -420,12 +419,18 @@ are not required for the shared release.
 | 7                | Multiple named collections                     |
 | 8b–8c            | Further naming diversity and cultural profiles |
 | 9                | Multiple aliases and disguised identities      |
-| 13               | Shared situations for linked NPC groups        |
-| 15               | Public generation API                          |
-| 16               | External application integration               |
 | 17               | Attribute locking                              |
 
-Story 6.4f.1: the mask refresh is published. Responsive mask and illuminated-initial alignment is complete. Broader portrait-mobile wordmark refinement remains deferred.
+Story 6.4f.1 is complete. The mask refresh, wordmark and responsive alignment are published.
+
+## App integrations
+
+Story 15 adds a private [generation and respin API](npc-api.md) for approved apps.
+The browser still generates locally, including offline. New sourcebook selections
+default to Free 2014 rules, and the API accepts app-specific choices.
+
+Story 16 will add editable NPC drafts in Factotome and an interactive `/npc`
+card in Aspalex. Public API access and shared-incident generation remain deferred.
 
 Additional ruleset support, advanced character
 editing, comprehensive stat blocks and other

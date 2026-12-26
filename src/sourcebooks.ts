@@ -19,6 +19,8 @@ export const sourcebooks = [
 ] as const;
 
 export type SourcebookId = (typeof sourcebooks)[number]['id'];
+export const freeSourcebookIds = ['srd'] as const;
+
 export type SourcebookSelection = SourcebookId[] | null;
 
 const storageKey = 'npcinator.sourcebooks';
@@ -57,21 +59,22 @@ export function rulesOptions(selected: SourcebookSelection): RulesOptions {
 
 export function readSourcebooks(): SourcebookSelection {
     try {
-        const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+        const saved = localStorage.getItem(storageKey);
+        if (saved === null) return [...freeSourcebookIds];
+        const value: unknown = JSON.parse(saved);
         if (!Array.isArray(value)) return null;
 
         const selected = sourcebooks.map(book => book.id).filter(id => value.includes(id));
         const choices = rulesOptions(selected);
-        return choices.races.length && choices.classes.length ? selected : null;
+        return choices.races.length && choices.classes.length ? selected : [...freeSourcebookIds];
     } catch {
-        return null;
+        return [...freeSourcebookIds];
     }
 }
 
 export function saveSourcebooks(selected: SourcebookSelection): void {
     try {
-        if (selected === null) localStorage.removeItem(storageKey);
-        else localStorage.setItem(storageKey, JSON.stringify(selected));
+        localStorage.setItem(storageKey, JSON.stringify(selected));
     } catch {
         // The filter remains available for this session.
     }
